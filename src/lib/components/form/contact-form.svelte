@@ -72,6 +72,12 @@
         // svelte-ignore state_referenced_locally
         urgent: !!urgent
     });
+    /* The phone number's country: Canada unless the visitor picks another (it stays as chosen on "send another"). */
+    let phoneCountry = $state('CA');
+    let phoneField = $state();
+    const countryName = (code) => {
+        try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code; } catch { return code; }
+    };
 
     let errors = $state({});
     let touched = $state({});
@@ -123,9 +129,9 @@
                 return EMAIL_PATTERN.test(value) ? '' : 'That email address looks incomplete. Check it has an @ and a domain, like name@example.com.';
             case 'phone': {
                 if (!value) return '';
-                const digits = value.replace(/\D/g, '');
-                // 10 digits for North America; up to 15 for international numbers (E.164).
-                return digits.length >= 10 && digits.length <= 15 ? '' : 'Enter your phone number with the area code (and country code if outside North America), or leave this blank.';
+                // checked against the selected country's numbering plan (phone-input.svelte)
+                const ok = phoneField?.phone()?.possible() ?? true;
+                return ok ? '' : `That number doesn’t look complete for ${countryName(phoneCountry)}. Check it, choose the right country, or leave this blank.`;
             }
             case 'message':
                 return value ? '' : 'Tell us briefly what is going on.';
@@ -176,6 +182,8 @@
                     first_name: formData.first_name.trim(),
                     last_name: formData.last_name.trim(),
                     email: formData.email.trim(),
+                    // the number in international format, so the firm sees its country ("+44 20 …")
+                    phone: phoneField?.phone()?.international() ?? formData.phone,
                     situation: context.situation,
                     from: context.from,
                     for: context.forWho
@@ -274,8 +282,8 @@
                     <Field name="email" label="Email address" required type="email" autocomplete="email" max={120}
                         bind:value={formData.email} error={errors.email}
                         onblur={onBlur('email')} oninput={onInput('email')} />
-                    <Field name="phone" label="Phone number" type="tel" autocomplete="tel" inputmode="tel" max={20}
-                        bind:value={formData.phone} error={errors.phone}
+                    <Field bind:this={phoneField} name="phone" label="Phone number" type="phone"
+                        bind:value={formData.phone} bind:country={phoneCountry} error={errors.phone}
                         onblur={onBlur('phone')} oninput={onInput('phone')} />
                 </div>
 

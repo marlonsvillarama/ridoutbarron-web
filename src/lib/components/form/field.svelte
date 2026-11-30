@@ -1,5 +1,6 @@
 <script>
     import FieldSelect from "./field-select.svelte";
+    import PhoneInput from "./phone-input.svelte";
 
     let {
         items = [],
@@ -14,9 +15,15 @@
         inputmode = undefined,
         error = '',
         value = $bindable(''),
+        /** type="phone" only: the ISO country code for the number (Canada unless the visitor changes it) */
+        country = $bindable('CA'),
         onblur = undefined,
         oninput = undefined
     } = $props();
+
+    /* type="phone": the country-aware input, so the form can ask it for the international number. */
+    let phoneInput = $state();
+    export function phone() { return phoneInput; }
 
     let describedBy = $derived(
         [hint ? `${name}-hint` : '', error ? `${name}-error` : ''].filter(Boolean).join(' ') || undefined
@@ -36,6 +43,9 @@
     {#if type === 'select'}
         <FieldSelect id={name} bind:value {items} {required} {placeholder}
             invalid={!!error} describedby={describedBy} {onblur} onchange={oninput} />
+    {:else if type === 'phone'}
+        <PhoneInput bind:this={phoneInput} id={name} bind:value bind:country
+            invalid={!!error} describedby={describedBy} {onblur} {oninput} />
     {:else if type === 'textarea'}
         <textarea {name} id={name} bind:value {required}
             aria-invalid={error ? 'true' : undefined}
