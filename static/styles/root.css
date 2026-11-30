@@ -43,13 +43,26 @@
     --dark-bg-semi-light: #1B1B1BAA;
     --dark-bg-semi-opaque: #1B1B1BCC;
 
-    --font-default: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-serif: "Playfair Display", "Bodoni Moda", serif;
+    /* Sans-serif throughout: Red Hat Text for body copy, Red Hat Display for headings.
+       (--font-serif keeps its name so existing rules still work; it is no longer a serif.) */
+    --font-default: "Red Hat Text", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-serif: "Red Hat Display", ui-sans-serif, system-ui, sans-serif;
 
     /* --shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px; */
     /* --shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px; */
     /* --shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px; */
     --shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+
+    /* Accessible roles. #BA8D55 stays for rules, icons on dark and ornament;
+       anything carrying text uses these (all >= 4.5:1). */
+    --accent-ink: #93613b;        /* button fills (white text 5.2:1), text on white/off-white */
+    --accent-ink-hover: #7f5332;  /* hover/pressed fills, text on --accent-lightest */
+    --accent-on-dark: #caaa7a;    /* gold text on --darkest/--darker (7.8:1) */
+    --text-muted: #625d57;        /* secondary text on white, off-white and accent-lightest */
+    --error: #b3261e;
+    --error-bg: #fbeceb;
+    --focus: #93613b;
+    --focus-on-dark: #decbaa;
 }
 
 *,
@@ -89,17 +102,73 @@ body {
     width: min(120rem, 90%);
 }
 
-.reveal-section {
+/* Reveal-on-scroll. Content is visible by default; it is only hidden once
+   reveal.js has marked the page as enhanced (html.reveal-ready), and never
+   for visitors who ask for reduced motion. */
+html.reveal-ready .reveal-section:not(.reveal-visible) {
     opacity: 0;
-    transform: translateY(80px);
-    transition: opacity 500ms ease-out, transform 500ms ease-out;
+    transform: translateY(2.5rem);
 }
-.reveal-section.reveal-visible {
-    opacity: 1;
-    transform: translateY(0);
+html.reveal-ready .reveal-section {
+    transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.staggered {
-    transition-delay: 200ms;
+html.reveal-ready .staggered {
+    transition-delay: 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.reveal-ready .reveal-section:not(.reveal-visible) {
+        opacity: 1;
+        transform: none;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Keyboard focus: one visible ring everywhere. Dark surfaces get a light ring. */
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+header :focus-visible,
+footer :focus-visible,
+.mobile-menu :focus-visible,
+.on-dark :focus-visible {
+    outline-color: var(--focus-on-dark);
+}
+
+::selection {
+    background-color: var(--accent-lighter);
+    color: var(--darkest);
+}
+
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2000;
+    background-color: var(--white);
+    color: var(--darkest);
+    border-radius: 0.25rem;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+    transform: none;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .invisible {
@@ -116,4 +185,5 @@ body {
 
 p {
     line-height: 1.75rem;
+    text-wrap: pretty;
 }

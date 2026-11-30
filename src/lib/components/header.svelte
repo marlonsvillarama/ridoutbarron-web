@@ -7,7 +7,8 @@
 
 <svelte:window bind:scrollY />
 
- <!-- || page.url.pathname.length > 2 -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
 <header class:scrolled={scrollY > 50}>
     <div class="container">
         <Logo />

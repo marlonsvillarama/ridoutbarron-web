@@ -2,8 +2,8 @@
 title: "Adding or Removing Someone From Title"
 date: "2025-09-02"
 category: "Real Estate"
-featured: "false"
-draft: "false"
+featured: false
+draft: false
 brief: "Adding or removing someone from the title to your property may sound straightforward, but a change in ownership can affect more than the Land Titles record."
 ---
 

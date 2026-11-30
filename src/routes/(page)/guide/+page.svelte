@@ -2,31 +2,28 @@
 // @ts-nocheck
 
     import Hero from "#lib/components/page/hero.svelte";
-    import SearchBox from "#lib/components/form/search-box.svelte";
     import Advice from "#lib/components/page/advice.svelte";
-    import Featured from "#lib/components/guide/featured.svelte";
     import Latest from "#lib/components/guide/latest.svelte";
     import Category from "#lib/components/guide/category.svelte";
-    import { getPostsInCategory } from "../../../lib/posts.js";
+    import { getCategories } from "#lib/posts.js";
 
     let { data } = $props();
-    const featuredArticles = data.posts.filter(d => d.featured).slice(0, 3);
-    const latestArticles = data.posts.filter(d => !d.featured).slice(0, 5);
+    const featuredArticles = data.posts.filter(d => d.featured === true).slice(0, 3);
+    const articleCategories = getCategories();
 
-    let articleCategories = $derived.by(() => {
-        let list = [ ...new Set(data.posts.map(p => p.category)) ].sort();
-        let output = list.map(c => {
-            let articles = data.posts.filter(p => p.category === c);
-            let id = c.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-            return {
-                id,
-                link: `/guide/${id}`,
-                name: c,
-                count: articles.length
-            }
-        });
-        return output;
-    });
+    let query = $state('');
+    const normalize = (v = '') => v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    let terms = $derived(normalize(query).split(/\s+/).filter(Boolean));
+    let results = $derived(
+        terms.length === 0 ? [] : data.posts.filter(post => {
+            const haystack = normalize(`${post.title} ${post.brief ?? ''} ${post.category}`);
+            return terms.every(t => haystack.includes(t));
+        })
+    );
+    let grouped = $derived(articleCategories.map(c => ({
+        ...c,
+        posts: data.posts.filter(p => p.categorySlug === c.slug)
+    })));
 </script>
 
 <svelte:head>
@@ -35,66 +32,84 @@
 
 <Hero
     background="/images/page/peak.avif"
-    // texts={[
-    //     'Our guides and resources offer plain-language insights on legal topics that matter to individuals, businesses, and organizations in Alberta.'
-    // ]}
     title="Guides & Resources"
     description="Clear, plain-language answers to help you understand before you need to ask"
 />
 
-<main class="guide container" id="guide">
+<div class="page-main guide container" id="guide">
     <p class="summary">
         Legal processes can feel unfamiliar and overwhelming. Our guide explains common questions, key terms, and what to expect at each step in plain language, so you can make informed decisions with confidence.
     </p>
 
-    <section class="categories">
-        <h3>Browse Guides By Category</h3>
-        <div class="split">
-            {#each articleCategories as category}
-                <Category {...category} />
-            {/each}
+    <search class="search" aria-label="Search the guide">
+        <label for="guide-search">Search {data.posts.length} articles</label>
+        <div class="search-box">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="guide-search" bind:value={query}
+                placeholder="Try “probate” or “lawsuit”" autocomplete="off" />
         </div>
-    </section>
-    
-    <!-- <section class="featured">
-        <h3>Featured Articles</h3>
-        <div class="row">
-            {#each featuredArticles as article}
-                <Featured {...article} />
-            {/each}
-        </div>
-    </section> -->
+    </search>
 
-    <div class="split">
-        <div class="content">
-            <section class="latest">
-                <h3>Featured Articles</h3>
+    {#if terms.length}
+        <section class="results" aria-labelledby="results-heading">
+            <h2 id="results-heading" aria-live="polite">
+                {results.length === 0 ? 'No articles match' : `${results.length} ${results.length === 1 ? 'article matches' : 'articles match'}`} “{query.trim()}”
+            </h2>
+            {#if results.length}
                 <div class="list">
-                    {#each featuredArticles as article}
+                    {#each results as article (article.slug)}
                         <Latest {...article} />
                     {/each}
                 </div>
-            </section>
-        </div>
-
-        <aside>
-            <Advice />
-            <!-- <div class="advice">
-                <h2>Need more help?</h2>
-                <p>
-                    It's normal to have questions. We're here to make the process straightforward and comfortable from the start.
+            {:else}
+                <p class="empty">
+                    Try a broader word, or <button type="button" class="text-button" onclick={() => query = ''}>browse all articles</button>.
+                    If your question isn't covered, <a href="/contact">ask us directly</a>.
                 </p>
-                <a href="/contact" title="Contact Us">Contact Us <i class="ph ph-arrow-right"></i></a>
-            </div> -->
-            
-            <!-- <div class="stay-informed">
-                <h3>Stay Informed</h3>
-                <p>Get the latest guides and insights delivered to your inbox.</p>
-                <button type="button">Subscribe</button>
-            </div> -->
-        </aside>
-    </div>
-</main>
+            {/if}
+        </section>
+    {:else}
+        <section class="categories" aria-labelledby="cat-heading">
+            <h2 id="cat-heading">Browse by Category</h2>
+            <div class="split">
+                {#each articleCategories as category (category.slug)}
+                    <Category {...category} />
+                {/each}
+            </div>
+        </section>
+
+        <div class="split">
+            <div class="content">
+                <section class="latest" aria-labelledby="featured-heading">
+                    <h2 id="featured-heading">Featured Articles</h2>
+                    <div class="list">
+                        {#each featuredArticles as article (article.slug)}
+                            <Latest {...article} />
+                        {/each}
+                    </div>
+                </section>
+
+                <section class="all" aria-labelledby="all-heading">
+                    <h2 id="all-heading">All Articles</h2>
+                    {#each grouped as group (group.slug)}
+                        <div class="group">
+                            <h3><a href={group.link}>{group.name}</a></h3>
+                            <ul>
+                                {#each group.posts as post (post.slug)}
+                                    <li><a href={post.link}>{post.title}</a></li>
+                                {/each}
+                            </ul>
+                        </div>
+                    {/each}
+                </section>
+            </div>
+
+            <aside>
+                <Advice />
+            </aside>
+        </div>
+    {/if}
+</div>
 
 <style>
     .guide {
@@ -106,7 +121,8 @@
         padding-bottom: 5rem;
         scroll-margin-top: 6rem;
     }
-    main > p.summary {
+    .page-main > p.summary {
+        max-width: 38rem;
         /* color: var(--darker);
         font: 400 clamp(1.25rem, 3vw, 1.5vw) var(--font-default);
         line-height: clamp(1.25rem, 3vw, 2.5vw);
@@ -122,13 +138,15 @@
         opacity: 1.0;
     }
 
-    .guide h3 {
-        font: bold 1.5rem var(--font-serif);
-        margin-bottom: 0.5rem;
+    .guide h2 {
+        font: 700 clamp(1.375rem, 2.5vw, 1.75rem) var(--font-serif);
+        color: var(--darkest);
+        text-wrap: balance;
+        margin-bottom: 1rem;
     }
     .categories > .split {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
         gap: 0.5rem;
     }
     @media (min-width: 40rem) {
@@ -138,28 +156,6 @@
         }
     }
 
-    .featured > .row {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        flex-direction: column;
-        gap: clamp(1rem, 3vw, 3rem);
-        /* flex-wrap: wrap; */
-    }
-    @media (min-width: 40rem) {
-        .featured > .row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            /* flex-wrap: nowrap; */
-            /* gap: 3rem; */
-        }
-    }
-    @media (min-width: 60rem) {
-        .featured > .row {
-            display: flex;
-            flex-direction: row;
-        }
-    }
 
     .guide > .split {
         display: flex;
@@ -198,67 +194,93 @@
         }
     }
 
-    /* .advice {
-        padding: 2rem;
-        background-color: var(--accent-lightest);
+    .search {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 0.5rem;
+        max-width: 40rem;
     }
-    .advice > h2 {
-        font: 700 1.5rem var(--font-serif);
+    .search > label {
+        font-weight: 600;
+        color: var(--darkest);
     }
-    .advice > p {
-        font-size: 0.875rem;
-        line-height: 1.5rem;
-        opacity: 0.7;
+    .search-box { position: relative; }
+    .search-box > i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-ink);
+        font-size: 1.25rem;
+        pointer-events: none;
     }
-    .advice > a {
-        background-color: var(--accent);
-        border-radius: 3rem;
-        color: var(--white);
-        font-weight: 500;
-        opacity: 0.8;
-        padding: 1rem 1.5rem;
-        text-decoration: none;
-        text-align: center;
-        transition: opacity 150ms ease;
+    .search-box > input {
         width: 100%;
+        background-color: var(--off-white);
+        border: 1px solid var(--accent-lighter);
+        border-radius: 3rem;
+        color: var(--darkest);
+        font: 400 1rem var(--font-default);
+        padding: 0.875rem 1.25rem 0.875rem 2.75rem;
     }
-    .advice > a:hover {
-        opacity: 1.0;
-    } */
-    
-    .guide > .split > aside > .stay-informed {
-        background:
-            linear-gradient(to bottom, var(--dark-bg-semi-light) 0%, var(--dark-bg-semi-light) 100%),
-            url(/images/banff-001.webp);
-        background-size: cover;
-        padding: 2rem;
+    .search-box > input::placeholder { color: var(--text-muted); }
+    .search-box > input:hover { border-color: var(--accent); }
+    .search-box > input:focus-visible { border-color: var(--accent-ink); }
+
+    .results > .list {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
+        gap: 1.25rem;
+        max-width: 52rem;
     }
-    .guide > .split > aside > .stay-informed > h3 {
-        color: var(--white);
-        font: 500 2rem var(--font-serif);
-    }
-    .guide > .split > aside > .stay-informed > p {
-        color: var(--off-white);
-        margin-bottom: 1rem;
-    }
-    .guide > .split > aside > .stay-informed > button {
-        background-color: var(--accent-bg-semi-light);
-        color: var(--white);
-        text-transform: uppercase;
+    .results > .empty { color: var(--dark); max-width: 60ch; }
+    .results > .empty a,
+    .text-button {
+        color: var(--accent-ink);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        background: none;
         border: 0;
-        border-radius: 3rem;
         cursor: pointer;
-        outline: 0;
-        padding: 1rem;
-        transition: background-color 150ms ease;
+        padding: 0;
     }
-    .guide > .split > aside > .stay-informed > button {
-        background-color: var(--accent);
+
+    .all {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    @media (min-width: 40rem) {
+        .all { grid-template-columns: 1fr 1fr; }
+        .all > h2 { grid-column: 1 / -1; margin-bottom: -1rem; }
+    }
+    .all .group > h3 {
+        font: 600 1.125rem var(--font-default);
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--accent-lighter);
+        margin-bottom: 0.75rem;
+    }
+    .all .group > h3 > a {
+        color: var(--darkest);
+        text-decoration: none;
+    }
+    .all .group > h3 > a:hover { color: var(--accent-ink); }
+    .all .group > ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .all .group > ul > li > a {
+        color: var(--darker);
+        line-height: 1.5;
+        text-decoration-color: var(--accent-lighter);
+        text-underline-offset: 0.2em;
+    }
+    .all .group > ul > li > a:hover {
+        color: var(--accent-ink);
+        text-decoration-color: currentColor;
     }
 </style>

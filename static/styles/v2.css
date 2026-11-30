@@ -1,0 +1,87 @@
+/*
+ * The redesigned pages. A page opts in by carrying a `.v2` element (usually its `.page-main`
+ * wrapper); pages not yet rebuilt keep the original type and buttons until their turn.
+ * The fonts themselves (Red Hat Display and Red Hat Text) are set site-wide in root.css.
+ */
+:root:has(.v2) :is(main h1, main h2) {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+}
+:root:has(.v2) main h1 {
+    letter-spacing: -0.035em;
+}
+:root:has(.v2) main blockquote p {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+}
+
+/* Buttons: step up on hover, press on click. */
+.v2 > section a.cta {
+    display: inline-block;
+    background-color: var(--accent-ink);
+    border-radius: 3rem;
+    font-weight: 500;
+    color: var(--white);
+    padding: 0.75rem 2rem;
+    text-decoration: none;
+    width: max-content;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+.v2 > section a.cta:hover {
+    background-color: var(--accent-ink-hover);
+    transform: translateY(-1px);
+}
+.v2 > section a.cta:active {
+    transform: translateY(1px);
+}
+
+/* One section per screen at desktop sizes; on short or narrow screens a section grows with its content. */
+.v2 > section.screen,
+.v2 > section#practice {
+    padding: clamp(4rem, 8vw, 7rem) 0;
+    display: grid;
+    align-content: center;
+}
+@media (min-width: 60rem) and (min-height: 40rem) {
+    .v2 > section.screen,
+    .v2 > section#practice {
+        min-height: 100svh;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .v2 > section a.cta { transition: none; }
+    .v2 > section a.cta:hover,
+    .v2 > section a.cta:active { transform: none; }
+}
+
+/*
+ * The firm's line pattern (static/images/svg/1.svg), as a quiet signature. It is tinted
+ * through a mask, so it takes the brand gold at low strength, and faded by a second mask
+ * so it never sits behind body copy. The element must be positioned and isolated; the
+ * layer sits behind its content.
+ *   --pattern-opacity  strength (about 0.08 on light grounds, 0.07 on dark)
+ *   --pattern-size     tile width
+ *   --pattern-fade     where it shows: any gradient, black = visible, transparent = hidden
+ *   --pattern-tile     the tile (default 1.svg; 1_edited.svg repeats without a seam between rows)
+ *   --pattern-position where the tiling starts, e.g. 100% 0 to anchor it to the top-right corner
+ */
+.pattern::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--pattern-color, var(--accent));
+    opacity: var(--pattern-opacity, 0.08);
+    -webkit-mask:
+        var(--pattern-fade, linear-gradient(#000, #000)),
+        var(--pattern-tile, url(/images/svg/1.svg)) var(--pattern-position, 0 0) / var(--pattern-size, 220px) auto repeat;
+    -webkit-mask-composite: source-in;
+    mask:
+        var(--pattern-fade, linear-gradient(#000, #000)),
+        var(--pattern-tile, url(/images/svg/1.svg)) var(--pattern-position, 0 0) / var(--pattern-size, 220px) auto repeat;
+    mask-composite: intersect;
+}
+@supports not ((mask-image: url(x)) or (-webkit-mask-image: url(x))) {
+    .pattern::before { display: none; }
+}

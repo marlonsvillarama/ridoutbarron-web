@@ -4,9 +4,9 @@
 
 <svelte:window bind:scrollY />
 
-<div class={[ 'logo', scrollY > 50 ? 'light' : '' ]}>
+<a href="/" class={[ 'logo', scrollY > 50 ? 'light' : '' ]} aria-label="Ridout Barron, home">
     <span>ridout barron</span>
-</div>
+</a>
 
 <style>
     .logo {
@@ -15,6 +15,7 @@
         font: 400 clamp(1.5rem, 3vw, 2rem) var(--font-default);
         letter-spacing: -0.5px;
         position: relative;
+        text-decoration: none;
     }
     .logo.light {
         color: var(--white);

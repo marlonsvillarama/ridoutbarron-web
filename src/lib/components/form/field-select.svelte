@@ -1,74 +1,33 @@
 <script>
 // @ts-nocheck
 
+    /* Native <select>, styled. Keyboard, screen reader and mobile pickers come for free. */
     let {
         id = 'fld-select',
         items = [],
-        label = 'Text',
         placeholder = 'Select an option',
         required = false,
+        invalid = false,
+        describedby = undefined,
         value = $bindable(),
         onblur,
         onchange
     } = $props();
-
-    let isOpen = $state(false);
-    let selectedLabel = $derived(
-        items.find(item => item.value === value)?.label || placeholder
-    );
-
-    const selectOption = (val) => {
-        value = val;
-        isOpen = false;
-    };
-
-    const clickOutside = (node) => {
-        const handleClick = (e) => {
-            if (!node.contains(e.target)) isOpen = false;
-        };
-
-        document.addEventListener('click', handleClick);
-        return {
-            destroy() {
-                document.removeEventListener('click', handleClick);
-            }
-        };
-    };
 </script>
 
-<div class="select-container" use:clickOutside>
-    <select name={id} {id} bind:value tabindex="-1" {onchange}>
+<div class="select-container" class:invalid>
+    <select name={id} {id} bind:value {required}
+        class:placeholder={!value}
+        aria-invalid={invalid ? 'true' : undefined}
+        aria-describedby={describedby}
+        {onblur} {onchange}
+    >
+        <option value="" disabled>{placeholder}</option>
         {#each items as item}
             <option value={item.value}>{item.label}</option>
         {/each}
     </select>
-
-    <button type="button" id="select-{id}" name="select-{id}"
-        class="select-trigger"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onclick={() => isOpen = !isOpen}
-        {onblur}
-    >
-        <span class:placeholder={!value}>{selectedLabel}</span>
-        <span class="arrow"><i class={[ 'ph', isOpen ? 'ph-caret-up' : 'ph-caret-down' ]}></i></span>
-    </button>
-    
-    {#if isOpen}
-        <ul class="select-options" role="listbox">
-            {#each items as item}
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <li role="option"
-                    aria-selected={value === item.value}
-                    class={[
-                        'option-item',
-                        value === item.value ? 'selected' : ''
-                    ]}
-                    onclick={() => selectOption(item.value)}
-                >{item.label}</li>
-            {/each}
-        </ul>
-    {/if}
+    <i class="ph ph-caret-down" aria-hidden="true"></i>
 </div>
 
 <style>
@@ -77,58 +36,40 @@
         width: 100%;
     }
     .select-container > select {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-        /* width: 100%; */
-    }
-    .select-container > button.select-trigger {
+        appearance: none;
         background-color: var(--off-white);
-        border: 1px solid var(--accent-lightest);
+        border: 1px solid var(--accent-lighter);
         border-radius: 0.25rem;
-        font-size: 1rem;
-        outline: none;
-        padding: 0.75rem 1rem;
+        color: var(--darkest);
         cursor: pointer;
+        font: 400 1rem var(--font-default);
+        padding: 0.75rem 2.75rem 0.75rem 1rem;
         width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        transition: border-color 150ms ease;
     }
-    .select-container > button.select-trigger > .placeholder {
-        color: var(--semi-dark);
+    .select-container > select.placeholder {
+        color: var(--text-muted);
     }
-    .select-container > button.select-trigger:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
+    .select-container > select option {
+        color: var(--darkest);
     }
-    .select-container > .select-options {
+    .select-container > select:hover {
+        border-color: var(--accent);
+    }
+    .select-container > select:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-color: var(--accent-darker);
+    }
+    .select-container.invalid > select {
+        border-color: var(--error);
+    }
+    .select-container > i {
         position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: var(--white);
-        border: 1px solid #ccc;
-        border-radius: 0.25rem;
-        margin-top: 0.25rem;
-        padding: 0;
-        list-style: none;
-        max-height: 12rem;
-        overflow-y: auto;
-        z-index: 100;
-        box-shadow: var(--shadow);
-    }
-    .select-options > .option-item {
-        padding: 0.5rem;
-        cursor: pointer;
-        transition: background-color 150ms ease;
-    }
-    .select-options > .option-item:not(.selected):hover {
-        background-color: var(--light);
-    }
-    .select-options > .option-item.selected {
-        background-color: var(--accent-dark);
-        color: var(--white);
-        font-weight: 600;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-darker);
+        pointer-events: none;
     }
 </style>

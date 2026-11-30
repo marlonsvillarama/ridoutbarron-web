@@ -2,28 +2,29 @@
 // @ts-nocheck
 
     import Hero from "#lib/components/page/hero.svelte";
-    import Crumbs from "../../../../lib/components/crumbs.svelte";
-    import SearchBox from "../../../../lib/components/form/search-box.svelte";
-    import Latest from "../../../../lib/components/guide/latest.svelte";
-    import Category from "../../../../lib/components/guide/category.svelte";
+    import Latest from "#lib/components/guide/latest.svelte";
+    import Advice from "#lib/components/page/advice.svelte";
+    import LinkList from "#lib/components/guide/link-list.svelte";
+    import PracticePanel from "#lib/components/guide/practice-panel.svelte";
+    import { getPracticeArea } from "#lib/expertise.js";
 
     let { data } = $props();
-    // console.log('category data', data);
-
-    const formatDate = (date) => new Date(date).toLocaleDateString('en-NZ', { year: 'numeric', month: 'long', day: 'numeric' });
+    // the practice area this category belongs to ("From The Firm" has none)
+    let area = $derived(getPracticeArea(data.category.slug));
 </script>
 
 <svelte:head>
-    <title>{data.category.name} | {data.category.name}</title>
+    <title>Ridout Barron - Barristers & Solicitors | {data.category.name} Guides</title>
 </svelte:head>
 
 <Hero
     background="/images/page/peak.avif"
-    title="Guide & Resources"
-    description={data.category.name}
+    title={data.category.name}
+    description="{data.category.count} plain-language {data.category.count === 1 ? 'guide' : 'guides'} from our Guides & Resources"
+    size="compact"
 />
 
-<main class="category container">
+<div class="page-main category container">
     <!-- <div class="back">
         <i class="ph ph-caret-double-left"></i>
         <a href="/guide" title="Guides & Resources">All Categories</a>
@@ -41,20 +42,22 @@
         <!-- <SearchBox onsearch={() => {}} /> -->
     <!-- </div> -->
 
+    <nav class="back" aria-label="Breadcrumb">
+        <a href="/guide"><i class="ph ph-arrow-left" aria-hidden="true"></i> All guides & resources</a>
+    </nav>
+
     <div class="split">
         <div class="list">
             {#each data.posts as post (post.slug)}
-                <Latest {...post} />
+                <Latest {...post} level={2} />
             {/each}
         </div>
 
         <aside>
-            <h2>Other Categories</h2>
-            <div class="content">
-                {#each data.categories.filter(c => c.slug !== data.category.slug) as category}
-                    <Category {...category} full={true} />
-                {/each}
-            </div>
+            <Advice />
+            {#if area}<PracticePanel {area} />{/if}
+            <LinkList title="Other categories"
+                items={data.categories.filter(c => c.slug !== data.category.slug).map(c => ({ link: c.link, title: c.name }))} />
             <!-- <ul>
                 {#each data.categories as cat (cat.slug)}
                     <li class:active={cat.slug === data.category.slug}>
@@ -64,7 +67,7 @@
             </ul> -->
         </aside>
     </div>
-</main>
+</div>
 
 <style>
     .category {
@@ -72,22 +75,6 @@
         margin: 0 auto;
         /* padding-top: 7rem; */
         padding-bottom: 5rem;
-    }
-    .category > .header {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        margin-top: 0rem;
-        margin-bottom: 2rem;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid var(--accent-lightest);
-    }
-    @media (min-width: 60rem) {
-        .category > .header {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-        }
     }
     /* .categories > .split {
         display: flex;
@@ -119,34 +106,25 @@
         flex-direction: column;
         gap: 2rem;
     }
+    /* not sticky: with three panels it can be taller than the screen */
     .category > .split > aside {
-        /* border: 1px solid red; */
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        position: sticky;
-        top: 6rem;
+        gap: 2.5rem;
     }
     @media (min-width: 60rem) {
         .category > .split > aside {
             width: min(30%, 22rem);
         }
     }
-    .category > .split > aside > h2 {
-        font: 400 1.5rem var(--font-serif);
-        padding-bottom: 1rem;
-        /* margin-bottom: 1rem; */
-        border-bottom: 1px solid var(--accent-lightest);
+    .back { margin-bottom: 2rem; }
+    .back > a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--accent-ink);
+        font-weight: 600;
+        text-decoration: none;
     }
-    .category > .split > aside > .content {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-    @media (min-width: 40rem) {
-        .category > .split > aside > .content {
-            flex-direction: row;
-            flex-wrap: wrap;
-        }
-    }
+    .back > a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

@@ -1,5 +1,5 @@
 ---
-title: "Are Handwritten Wills Valid"
+title: "Are Handwritten Wills Valid?"
 date: "2025-11-16"
 category: "Wills & Estate"
 featured: true

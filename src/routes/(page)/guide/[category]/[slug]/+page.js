@@ -7,7 +7,7 @@ export function entries() {
   return posts.map((p) => ({ category: p.categorySlug, slug: p.slug }));
 }
 
-export function load({ params }) {
+export function load({ params, data }) {
   const meta = getPost(params.slug);
 
   // 404 if the post doesn't exist OR is requested under the wrong category,
@@ -17,6 +17,7 @@ export function load({ params }) {
   }
 
   return {
+    ...data,   // the contact catalog, from +page.server.js
     content: getPostModule(params.slug).default,
     meta,
     categories: getCategories(),

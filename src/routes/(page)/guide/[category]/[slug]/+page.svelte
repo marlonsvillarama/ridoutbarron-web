@@ -2,17 +2,20 @@
 // @ts-nocheck
 
     import Hero from "#lib/components/page/hero.svelte";
-    import Crumbs from "#lib/components/crumbs.svelte";
-    import Category from "#lib/components/guide/category.svelte";
+    import ContactForm from "#lib/components/form/contact-form.svelte";
+    import LinkList from "#lib/components/guide/link-list.svelte";
+    import PracticePanel from "#lib/components/guide/practice-panel.svelte";
+    import { getPracticeArea } from "#lib/expertise.js";
+    import { office } from "#lib/office.js";
 
     let { data } = $props();
-    const Content = $derived(data.content);
 
     let dateText = $derived(
-        (new Date(data.meta.date)).toLocaleDateString('en', {
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        (new Date(`${data.meta.date}T12:00:00`)).toLocaleDateString('en-CA', {
+            year: 'numeric', month: 'long', day: 'numeric'
         })
     );
+    let area = $derived(getPracticeArea(data.meta.categorySlug));
 </script>
 
 <svelte:head>
@@ -21,15 +24,16 @@
 
 <Hero
     background="/images/page/peak.avif"
-    title={data.meta.category}
-    description={data.meta.title}
+    title={data.meta.title}
+    size="compact"
 />
 
-<main class="article container">
-    <div class="back">
-        <i class="ph ph-caret-double-left"></i>
-        <a href="/guide/{data.meta.categorySlug}" title={data.meta.category}>{data.meta.category}</a>
-    </div>
+<div class="page-main article container">
+    <nav class="back" aria-label="Breadcrumb">
+        <a href="/guide">Guides & Resources</a>
+        <i class="ph ph-caret-right" aria-hidden="true"></i>
+        <a href="/guide/{data.meta.categorySlug}">{data.meta.category}</a>
+    </nav>
     <!-- <Crumbs items={[
         // { link: "/", title: "Home" },
         { link: "/guide", title: "Guide & Resources" },
@@ -41,39 +45,39 @@
         <div class="content">
             <div class="header">
                 <!-- <h1>{data.meta.title}</h1> -->
-                <span class="subheader">{dateText} <span class="duration">({data.meta.duration} minute read)</span></span>
+                <span class="subheader">
+                    <time datetime={data.meta.date}>{dateText}</time>
+                    {#if data.meta.duration}<span aria-hidden="true">·</span> <span>{data.meta.duration} minute read</span>{/if}
+                </span>
             </div>
 
             <data.content />
+
+            <!-- The article ends on the short form: it carries the article and its area to the firm's
+                 shared inbox, so the reader can ask in their own words without starting over. -->
+            <section class="ask" aria-labelledby="ask-heading">
+                <h2 id="ask-heading">Have a question about this?</h2>
+                <p>
+                    This guide is general information, not legal advice for your situation.
+                    {#if area}Our {area.label} team can look at your circumstances and explain your options.{:else}Our team can look at your circumstances and explain your options.{/if}
+                </p>
+                <div class="card">
+                    <ContactForm catalog={data.catalog} variant="short" area={area?.id ?? ''} from={data.meta.slug} />
+                </div>
+                <p class="call">
+                    Prefer to talk? Call <a href={office.phoneHref}>{office.phoneShort}</a>, {office.hoursShort}.
+                </p>
+            </section>
         </div>
 
         <aside>
-            <!-- <div class="stay-informed">
-                <h3>Stay Informed</h3>
-                <p>Get the latest guides and insights delivered to your inbox.</p>
-                <button type="button">Subscribe</button>
-            </div> -->
-
-            <section>
-                <h2>Other articles in this category</h2>
-                <ul>
-                    {#each data.related as article}
-                        <li><a href={article.link}>{article.title}</a></li>
-                    {/each}
-                </ul>
-            </section>
-
-            <section class="categories">
-                <h2>Browse categories</h2>
-                <div class="content">
-                    {#each data.categories as category}
-                        <Category {...category} full={true} />
-                    {/each}
-                </div>
-            </section>
+            {#if area}<PracticePanel {area} />{/if}
+            <LinkList title="More in this category" items={data.related} />
+            <LinkList title="Browse categories"
+                items={data.categories.map(c => ({ link: c.link, title: c.name }))} />
         </aside>
     </div>
-</main>
+</div>
 
 <style>
     .article {
@@ -84,11 +88,51 @@
     }
     .article > .back {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
+        font-size: 0.9375rem;
     }
+    .article > .back > i { color: var(--text-muted); }
     .article > .back > a {
-        color: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 500;
+        padding: 0.5rem 0;
+        text-underline-offset: 0.2em;
+    }
+    /* The article's ending: a gold rule, the question, then the short form on a white card. */
+    .article > .split > .content > .ask {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid var(--accent);
+    }
+    .article > .split > .content > .ask > h2 {
+        font: 500 clamp(1.5rem, 2.5vw, 1.875rem)/1.25 var(--font-serif);
+        color: var(--darkest);
+        margin-bottom: 0.5rem;
+    }
+    .article > .split > .content > .ask > p {
+        color: var(--dark);
+        line-height: 1.65;
+        margin-bottom: 1.5rem;
+        max-width: 60ch;
+    }
+    .article > .split > .content > .ask > .card {
+        background-color: var(--white);
+        border: 1px solid var(--accent-lightest);
+        border-radius: 1rem;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        box-shadow: 0 14px 36px rgb(27 27 27 / 0.06);
+    }
+    .article > .split > .content > .ask > p.call {
+        margin: 1.25rem 0 0;
+        font-size: 0.9375rem;
+    }
+    .article > .split > .content > .ask > p.call > a {
+        color: var(--accent-ink);
+        font-weight: 600;
+        white-space: nowrap;
+        text-underline-offset: 0.2em;
     }
     .article > .split {
         display: flex;
@@ -104,6 +148,7 @@
     }
     .article > .split > .content {
         flex: 1;
+        max-width: 40rem;
         display: flex;
         flex-direction: column;
         gap: 1rem;
@@ -116,25 +161,40 @@
         border-bottom: 1px solid var(--accent-lightest);
     }
     .article > .split > .content > .header > .subheader {
-        font-size: 0.875rem;
-        opacity: 0.8;
-    }
-    .article > .split > .content > .header > .subheader > .duration {
-        font-style: italic;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-muted);
     }
     :global(.article > .split > .content > h2) {
         margin-top: 1rem;
         font-weight: 500;
     }
     :global(.article > .split > .content > p) {
-        letter-spacing: -0.25px;
-        line-height: 1.75rem;
-        opacity: 0.8;
+        color: var(--darker);
+        font-size: 1.0625rem;
+        line-height: 1.75;
     }
     :global(.article > .split > .content > p.summary) {
         font: 400 1.25rem var(--font-serif);
         line-height: 2rem;
         margin-bottom: 1rem;
+    }
+    :global(.article > .split > .content > aside.callout) {
+        background-color: var(--accent-very-light);
+        border: 1px solid var(--accent-lighter);
+        border-radius: 0.5rem;
+        color: var(--darkest);
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        padding: 1.25rem 1.5rem;
+        margin: 0.5rem 0 1rem;
+    }
+    :global(.article > .split > .content > aside.callout > strong:first-child) {
+        display: block;
+        font: 600 1.125rem var(--font-serif);
+        margin-bottom: 0.25rem;
     }
     :global(.article > .split > .content > blockquote) {
         background-color: var(--dark);
@@ -159,76 +219,15 @@
         margin-inline-start: 2rem;
         line-height: 1.5rem;
     }
+    /* not sticky: with three panels it can be taller than the screen */
     .article > .split > aside {
         display: flex;
         flex-direction: column;
-        gap: 3rem;
-        position: sticky;
-        top: 6rem;
+        gap: 2.5rem;
     }
     @media (min-width: 60rem) {
         .article > .split > aside {
             width: min(30%, 22rem);
         }
-    }
-    .article > .split > aside > .stay-informed {
-        background:
-            linear-gradient(to bottom, var(--dark-bg-semi-light) 0%, var(--dark-bg-semi-light) 100%),
-            url(/images/banff-001.webp);
-        background-size: cover;
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-    .article > .split > aside > .stay-informed > h3 {
-        color: var(--white);
-        font: 500 2rem var(--font-serif);
-    }
-    .article > .split > aside > .stay-informed > p {
-        color: var(--off-white);
-        margin-bottom: 1rem;
-        opacity: 0.8;
-    }
-    .article > .split > aside > .stay-informed > button {
-        background-color: var(--accent-bg-semi-light);
-        color: var(--white);
-        text-transform: uppercase;
-        border: 0;
-        border-radius: 3rem;
-        cursor: pointer;
-        outline: 0;
-        padding: 1rem;
-        transition: background-color 150ms ease;
-    }
-    .article > .split > aside > .stay-informed > button:hover {
-        background-color: var(--accent);
-    }
-    .article > .split > aside > section > h2 {
-        font: 400 1.5rem var(--font-serif);
-        padding-bottom: 1rem;
-        margin-bottom: 1rem;
-        border-bottom: 1px solid var(--accent-lightest);
-    }
-    .article > .split > aside > section > .content {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-    @media (min-width: 40rem) {
-        .article > .split > aside > .categories > .content {
-            flex-direction: row;
-            flex-wrap: wrap;
-        }
-    }
-    .article > .split > aside > section > ul > li {
-        margin-inline-start: 1rem;
-        line-height: 2rem;
-    }
-    .article > .split > aside > section > ul > li > a {
-        color: var(--darkest);
-    }
-    .article > .split > aside > section > ul > li > a:hover {
-        color: var(--accent);
     }
 </style>

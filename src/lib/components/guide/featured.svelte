@@ -3,19 +3,20 @@
         category = 'Category',
         title = 'Title',
         brief = 'Brief',
-        link = '/'
+        link = '/',
+        level = 3
     } = $props();
 </script>
 
 <article>
-    <!-- <div class="image"></div> -->
     <div class="content">
         <div class="top">
-            <!-- <span class="category">{category}</span> -->
-            <span class="title">{title}</span>
+            <svelte:element this={`h${level}`} class="title">
+                <a href={link}>{title}</a>
+            </svelte:element>
             <p>{brief}</p>
         </div>
-        <a href={link} {title} class="read-link">Read More...</a>
+        <span class="read-link" aria-hidden="true">Read article <i class="ph ph-arrow-right"></i></span>
     </div>
 </article>
 
@@ -23,60 +24,80 @@
     article {
         flex: 1;
         display: flex;
-        gap: 1rem;
-        background-color: var(--white);
+        width: 100%;
     }
-    /* article > .image {
-        width: 9rem;
-        height: 10rem;
-        border: 1px solid green;
-    } */
     article > .content {
+        position: relative;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         background-color: var(--accent-very-light);
+        border: 1px solid var(--accent-lightest);
         border-radius: 0.5rem;
-        padding: 1.5rem 2rem;
+        padding: 1.5rem 1.75rem;
+        width: 100%;
+        transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    article > .content:hover {
+        border-color: var(--accent-lighter);
+        box-shadow: 0 8px 24px -12px rgb(27 27 27 / 0.25);
+    }
+    article > .content:has(a:focus-visible) {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
     }
     article > .content > .top {
         display: flex;
         flex-direction: column;
     }
-    /* article > .content > .top > .category {
-        color: var(--accent);
-        font-size: 0.875rem;
-        text-transform: uppercase;
-        letter-spacing: -0.25px;
-    } */
     article > .content > .top > .title {
-        font: 600 clamp(1.25rem, 3vw, 1.25rem) var(--font-serif);
-        margin-bottom: 1rem;
-        line-clamp: 1;
-        display: -webkit-box;
-        -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-    article > .content > .top > p {
-        font-size: 0.875rem;
-        opacity: 0.8;
+        font: 600 1.25rem var(--font-serif);
+        line-height: 1.3;
+        color: var(--darkest);
+        margin-bottom: 0.75rem;
+        text-wrap: balance;
         line-clamp: 2;
-        line-height: 1.25rem;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        margin-bottom: 1.5rem;
+    }
+    article > .content > .top > .title > a {
+        color: inherit;
+        text-decoration: none;
+    }
+    article > .content > .top > .title > a:focus-visible {
+        outline: none;
+    }
+    /* Stretch the title link over the whole card. */
+    article > .content > .top > .title > a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+    article > .content > .top > p {
+        font-size: 0.9375rem;
+        color: var(--dark);
+        line-height: 1.5;
+        line-clamp: 3;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
     }
     article > .content > .read-link {
-        /* color: var(--accent); */
-        color: var(--darkest);
-        /* text-decoration: none; */
-        display: flex;
+        color: var(--accent-ink);
+        display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        font: 500 0.875rem var(--font-default);
-        /* font-family: var(--font-serif); */
+        font: 600 0.875rem var(--font-default);
+    }
+    article > .content > .read-link > i {
+        transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    article > .content:hover > .read-link > i {
+        transform: translateX(4px);
     }
 </style>

@@ -4,12 +4,14 @@
 	let { children } = $props();
 </script>
 
-<svelte:head>
-	<title>Ridout Barron - Barristers & Solicitors</title>
-</svelte:head>
-
 <Header />
 
-{@render children()}
+<main id="main-content" tabindex="-1">
+	{@render children()}
+</main>
 
 <Footer />
+
+<style>
+	#main-content:focus { outline: none; }
+</style>

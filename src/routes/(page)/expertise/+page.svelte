@@ -1,81 +1,16 @@
 <script>
 // @ts-nocheck
 
-    import { page } from "$app/state";
     import Hero from "#lib/components/page/hero.svelte";
     import Featured from "#lib/components/guide/featured.svelte";
-    // import PageSummary from "#lib/components/page/page-summary.svelte";
-    import { onMount } from "svelte";
+    import { practiceAreas } from "#lib/expertise.js";
+    import { office } from "#lib/office.js";
+    import ContactForm from "#lib/components/form/contact-form.svelte";
 
     let { data } = $props();
-    const featuredArticles = data.posts.filter(d => d.featured).slice(0, 3);
+    const featuredArticles = data.posts.filter(d => d.featured === true).slice(0, 3);
 
-    const topics = [{
-        id: 'civil-litigation',
-        label: 'Civil Litigation',
-        // items: [
-        //     'Construction Law',
-        //     'Condominium Disputes',
-        //     'Professional Negligence',
-        //     'Shareholder Disputes'
-        // ],
-        // articles: getPostsInCategory('litigation'),
-        // content: Litigation,
-        // team: {
-        //     id: 'peter',
-        //     image: `<img src="/images/team/profiles/peter_bike_001.webp" alt="Civil Litigation" />`
-        // }
-    }, {
-        id: 'corporate-commercial',
-        label: 'Corporate & Commercial',
-        // items: [
-        //     'Incorporations',
-        //     'Minute Book Upkeep',
-        //     'Shareholder Matters',
-        //     'Commercial Disputes'
-        // ],
-        // articles: getPostsInCategory('corporate'),
-        // content: Corporate
-    }, {
-        id: 'real-estate',
-        label: 'Real Estate',
-        // items: [
-        //     'Residential Purchases',
-        //     'Residential Sales',
-        //     'Refinancing & Mortgages',
-        //     'Commercial Real Estate'
-        // ],
-        // articles: getPostsInCategory('real-estate'),
-        // content: RealEstate
-    }, {
-        id: 'wills-estate',
-        label: 'Wills & Estate',
-        // items: [
-        //     'Wills',
-        //     'Enduring Power of Attorney',
-        //     'Personal Directives',
-        //     'Probate & Estate Administration'
-        // ],
-        // articles: getPostsInCategory('wills'),
-        // content: WillsEstate
-    }];
-
-    // let query = page.url.searchParams;
-    // console.log(`query = ${query}`, `category = ${query.get('category')}`);
-    // let { data } = $props();
-    // let selectedTopic = $state('');
-    // onMount(() => {
-    //     selectedTopic = query.get('category') || topics[0].id;
-    // });
-    // let categoryArticles = $derived(data.posts.filter(p => p.categorySlug === selectedTopic));
-    // let selectedPage = $state(currentPage);
-    // $effect(() => {
-        // if (selectedPage === currentPage) {
-        //     return;
-        // }
-        // window.location.href = selectedTopic;
-        // console.log('selectedTopic', selectedTopic);
-    // });
+    const topics = practiceAreas;
 </script>
 
 <svelte:head>
@@ -88,7 +23,9 @@
     description="Focused legal counsel for the moments that matter most in your life and business"
 />
 
-<main class="container" id="expertise">
+<!-- The firm's lattice, held in the open corner beside the intro and gone before the text and cards. -->
+<div class="body pattern">
+<div class="page-main container" id="expertise">
     <div class="content">
         <p class="summary">
             At Ridout Barron, our clients’ success is our priority. We understand that spending money and time on legal help is something most people wish to avoid. We strive to give our clients excellent value for the time and money they invest.
@@ -98,14 +35,17 @@
         </p>
     </div>
 
-    <div class="tabs">
-        {#each topics as topic, index}
-            {@render Topic(topic)}
-        {/each}
-    </div>
+    <section class="areas" aria-labelledby="areas-heading">
+        <h2 id="areas-heading">Practice Areas</h2>
+        <ul class="tabs">
+            {#each topics as topic}
+                <li>{@render Topic(topic)}</li>
+            {/each}
+        </ul>
+    </section>
 
     <section class="featured">
-        <h3>Featured Articles</h3>
+        <h2>Featured Articles</h2>
         <div class="row">
             {#each featuredArticles as article}
                 <Featured {...article} />
@@ -113,82 +53,103 @@
         </div>
     </section>
 
-    <!-- <select class="tabs-select" bind:value={selectedTopic}>
-        {#each topics as topic}
-            <option value={topic.id} selected={selectedTopic === topic.id}>{topic.label}</option>
-        {/each}
-    </select> -->
+    <!-- Two ways forward for someone who isn't sure: a few questions, or a message in their own words. -->
+    <section class="next" aria-labelledby="next-heading">
+        <div class="intro">
+            <h2 id="next-heading">Not sure where your matter fits?</h2>
+            <p>Tell us briefly what's going on. A member of our team will be in touch shortly to talk through your options.</p>
+            <div class="finder">
+                <p>Not sure who you need? Answer a few questions and we’ll point you to the right person.</p>
+                <a href="/services"><span>Find the right lawyer</span> <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <p class="call">Prefer to talk? Call <a href={office.phoneHref}>{office.phoneShort}</a>, {office.hoursShort}.</p>
+        </div>
+        <div class="card">
+            <ContactForm catalog={data.catalog} variant="short" />
+        </div>
+    </section>
 
-    <!-- <div class="group"> -->
-    <!-- {#each topics as topic}
-        <Topic {...topic} show={selectedTopic === topic.id}
-            articles={data.posts.filter(p => p.categorySlug === selectedTopic)}
-        ><topic.content /></Topic>
-    {/each} -->
-    <!-- </div> -->
-</main>
+</div>
+</div>
 
 {#snippet Topic(topic)}
-    <a href="/expertise/{topic.id}" title={topic.label} target="_self" class="topic">
-        <div class="title">{topic.label}</div>
-        <div class="view">
-            <div><i class="ph ph-arrow-right"></i></div>
-        </div>
+    <a href="/expertise/{topic.id}" class="topic">
+        <h3 class="title">{topic.label}</h3>
+        <p class="lede">{topic.lede}</p>
+        <ul class="scope">
+            {#each topic.scope as item}<li>{item}</li>{/each}
+        </ul>
+        <span class="view">
+            Explore {topic.label}
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
+        </span>
     </a>
 {/snippet}
 
 <style>
-    main {
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
+        position: relative;
+        isolation: isolate;
+        display: flow-root;   /* keeps .page-main's top margin inside, so the text stays put */
+        margin-top: -3rem;    /* cancels the hero's margin-bottom (3rem, page/hero.svelte): the lattice meets the photo */
+        --pattern-tile: url(/images/svg/1_edited.svg);
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-size: clamp(260px, 24vw, 340px);
+        --pattern-position: 100% 0;
+        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
+    }
+    @media (max-width: 51.99rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
+    }
+    .page-main {
         display: flex;
         flex-direction: column;
         gap: 3rem;
         margin: 3rem auto;
         scroll-margin-top: 6rem;
     }
-    main > .content > p {
-        color: var(--darker);
-        font: 400 1rem var(--font-default);
-        line-height: clamp(1.75rem, calc(1.75rem + 5vw), 1.75vw);
+    .page-main > .content {
+        max-width: 38rem;
     }
-    main > .content > p:not(:last-of-type) {
+    .page-main > .content > p {
+        color: var(--darker);
+        font: 400 1.0625rem var(--font-default);
+        line-height: 1.75;
+    }
+    .page-main > .content > p:not(:last-of-type) {
         margin-bottom: 1rem;
     }
-    main > .content > p.summary {
+    .page-main > .content > p.summary {
         font: 500 1.25rem var(--font-serif);
         letter-spacing: -0.25px;
         line-height: 2.25rem;
         margin-bottom: 1rem;
     }
-    main > .tabs {
-        display: flex;
-        flex-direction: column;
-        /* margin-top: 2rem; */
-        gap: 1.5rem;
+    .areas > h2,
+    .featured > h2 {
+        font: 700 clamp(1.5rem, 3vw, 2rem) var(--font-serif);
+        color: var(--darkest);
+        margin-bottom: 1.25rem;
+    }
+    .areas > .tabs {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
     }
     @media (min-width: 40rem) {
-        main > .tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
+        .areas > .tabs { grid-template-columns: 1fr 1fr; }
     }
-    @media (min-width: 60rem) {
-        main > .tabs {
-            display: flex;
-            flex-direction: row;
-            gap: 1.5rem;
-            align-items: center;
-            justify-content: space-between;
-        }
+    @media (min-width: 80rem) {
+        .areas > .tabs { grid-template-columns: repeat(4, 1fr); }
     }
+    .areas > .tabs > li { display: flex; }
 
-    .featured > h3 {
-        font: bold 1.25rem var(--font-serif);
-        margin-bottom: 0.5rem;
-    }
     .featured > .row {
         display: flex;
-        align-items: flex-start;
+        align-items: stretch;
         justify-content: space-between;
         flex-direction: column;
         gap: clamp(1rem, 3vw, 1.5rem);
@@ -210,39 +171,142 @@
     }
 
     .topic {
-        background:
-            radial-gradient(circle at 30% 20%, var(--off-white) 0%, transparent 500%),
-            url(/images/svg/1_edited.svg) top left / 140px 117.6px repeat;
-        border-left: 5px solid var(--accent);
+        background-color: var(--white);
+        border: 1px solid var(--accent-lightest);
         border-radius: 0.5rem;
+        color: var(--darker);
         display: flex;
         flex-direction: column;
-        height: 10rem;
-        justify-content: space-between;
-        padding: 0.75rem 1rem;
+        gap: 0.75rem;
+        padding: 1.5rem 1.5rem 1.25rem;
         text-decoration: none;
-        transition: box-shadow 150ms ease;
+        transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
         width: 100%;
     }
     .topic:hover {
-        box-shadow: var(--shadow);
+        border-color: var(--accent-lighter);
+        box-shadow: 0 8px 24px -12px rgb(27 27 27 / 0.25);
+        transform: translateY(-2px);
     }
     .topic > .title {
         color: var(--darkest);
-        font: 600 1.125rem var(--font-default);
+        font: 600 1.375rem var(--font-serif);
+        line-height: 1.25;
+    }
+    .topic > .lede {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--dark);
+    }
+    .topic > .scope {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        margin: 0.25rem 0 0.5rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--accent-lightest);
+        font-size: 0.9375rem;
+        color: var(--darker);
+        flex: 1;
+    }
+    .topic > .scope > li::before {
+        content: "";
+        display: inline-block;
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 50%;
+        background-color: var(--accent);
+        margin-right: 0.625rem;
+        vertical-align: middle;
     }
     .topic > .view {
-        display: flex;
-        justify-content: end;
-    }
-    .topic > .view > div {
+        display: inline-flex;
         align-items: center;
-        background-color: var(--accent-dark);
-        border-radius: 50%;
-        color: var(--white);
-        display: flex;
-        height: 2.5rem;
-        justify-content: center;
-        width: 2.5rem;
+        gap: 0.5rem;
+        color: var(--accent-ink);
+        font-weight: 600;
+        font-size: 0.9375rem;
+    }
+    .topic > .view > i {
+        transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .topic:hover > .view > i {
+        transform: translateX(4px);
+    }
+    /* The page's ending: the question and the two ways forward beside the short form. */
+    .next {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        margin-top: 1rem;
+        padding-top: 2.5rem;
+        border-top: 2px solid var(--accent);
+    }
+    @media (min-width: 60rem) {
+        .next {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: clamp(3rem, 6vw, 6rem);
+            align-items: start;
+        }
+    }
+    .next h2 {
+        font: 500 clamp(1.75rem, 3vw, 2.25rem)/1.2 var(--font-serif);
+        color: var(--darkest);
+        margin-bottom: 0.75rem;
+        text-wrap: balance;
+    }
+    .next .intro > p {
+        color: var(--dark);
+        line-height: 1.65;
+        max-width: 40ch;
+    }
+    .next .finder {
+        margin-top: 2rem;
+        padding: 1.25rem 1.5rem;
+        border-radius: 0.75rem;
+        background-color: var(--accent-very-light);
+        border: 1px solid var(--accent-lightest);
+        display: grid;
+        gap: 0.75rem;
+    }
+    .next .finder > p { color: var(--charcoal); line-height: 1.55; }
+    .next .finder > a {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--accent-ink);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .next .finder > a > span {
+        text-decoration: underline;
+        text-decoration-color: var(--accent-lighter);
+        text-underline-offset: 0.3em;
+    }
+    .next .finder > a:hover > span { text-decoration-color: currentColor; }
+    .next .finder > a > i { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .next .finder > a:hover > i { transform: translateX(3px); }
+    .next .intro > p.call {
+        margin-top: 1.5rem;
+        font-size: 0.9375rem;
+    }
+    .next .intro > p.call > a {
+        color: var(--accent-ink);
+        font-weight: 600;
+        white-space: nowrap;
+        text-underline-offset: 0.2em;
+    }
+    .next > .card {
+        background-color: var(--white);
+        border: 1px solid var(--accent-lightest);
+        border-radius: 1rem;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        box-shadow: 0 14px 36px rgb(27 27 27 / 0.06);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .next .finder > a > i { transition: none; }
+        .next .finder > a:hover > i { transform: none; }
     }
 </style>
