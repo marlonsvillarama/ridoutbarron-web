@@ -15,6 +15,14 @@
     line-height: 1.65;
 }
 
+/* Icons in links never take the link's underline: text decoration doesn't reach inline-blocks.
+   (Flex links can't rely on this, since their children become flex items; their text goes in a
+   <span> that carries the underline instead.) */
+a i[class*="ph"] {
+    display: inline-block;
+    text-decoration: none;
+}
+
 /* Buttons: step up on hover, press on click. */
 .v2 > section a.cta {
     display: inline-block;
@@ -35,18 +43,19 @@
     transform: translateY(1px);
 }
 
-/* One section per screen at desktop sizes; on short or narrow screens a section grows with its content. */
+/* The site's one vertical rhythm: the space above and below every section, between a page's
+   hero and its content, and before the footer. It grows a little with the screen, then stops
+   at 5.5rem, so wide and tall monitors don't open up empty bands around the content.
+   (This file is linked on every page, so the token is available site-wide.) */
+:root {
+    --section-space: clamp(3.5rem, 2.5rem + 2.5vw, 5.5rem);
+}
+
+/* Sections size to their content. */
 .v2 > section.screen,
 .v2 > section#practice {
-    padding: clamp(4rem, 8vw, 7rem) 0;
+    padding: var(--section-space) 0;
     display: grid;
-    align-content: center;
-}
-@media (min-width: 60rem) and (min-height: 40rem) {
-    .v2 > section.screen,
-    .v2 > section#practice {
-        min-height: 100svh;
-    }
 }
 @media (prefers-reduced-motion: reduce) {
     .v2 > section a.cta { transition: none; }

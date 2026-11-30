@@ -243,7 +243,7 @@
             <aside class="talk" aria-label="Prefer to talk?">
                 <h2>Prefer to talk?</h2>
                 <p>You don’t have to answer any of this. Call us and we’ll take it from there.</p>
-                <a class="talk-phone" href={office.phoneHref}><i class="ph ph-phone" aria-hidden="true"></i> {office.phoneShort}</a>
+                <a class="talk-phone" href={office.phoneHref}><i class="ph ph-phone" aria-hidden="true"></i> <span>{office.phoneShort}</span></a>
                 <p class="hours">{office.hoursShort}</p>
             </aside>
         {/if}
@@ -253,7 +253,7 @@
 <style>
     .services {
         margin: 0 auto;
-        padding-bottom: clamp(4rem, 8vw, 6rem);
+        padding-bottom: var(--section-space);
     }
     .noscript {
         background: var(--accent-very-light);
@@ -296,7 +296,8 @@
         font: 600 1.375rem var(--font-default);
         text-decoration: none;
     }
-    .talk-phone:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    /* only the number underlines, never the icon */
+    .talk-phone:hover > span { text-decoration: underline; text-underline-offset: 0.2em; }
     .talk .hours { font-size: 0.9375rem; color: var(--text-muted); }
 
     .progress {

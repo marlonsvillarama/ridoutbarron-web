@@ -1,12 +1,11 @@
 <script>
 // @ts-nocheck
 
-    import { reveal } from '#lib/reveal.js';
     import { office } from '#lib/office.js';
     import { practiceAreas } from '#lib/expertise.js';
 </script>
 
-<footer class="reveal-section" use:reveal>
+<footer>
     <div class="container split">
         <section class="logo">
             <!-- the header's wordmark, so the brand reads the same at both ends of the page -->
@@ -80,7 +79,7 @@
 <style>
     footer {
         background-color: var(--darkest);
-        padding: clamp(3.5rem, 5vw, 5rem) 0;
+        padding: var(--section-space) 0;
         width: 100%;
         color: var(--white);
     }

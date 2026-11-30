@@ -92,7 +92,7 @@
         position: relative;
         isolation: isolate;
         display: flow-root;   /* keeps .page-main's top margin inside, so the text stays put */
-        margin-top: -3rem;    /* cancels the hero's margin-bottom (3rem, page/hero.svelte): the lattice meets the photo */
+        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
         --pattern-tile: url(/images/svg/1_edited.svg);
         --pattern-color: var(--accent);
         --pattern-opacity: 0.2;
@@ -107,7 +107,7 @@
         display: flex;
         flex-direction: column;
         gap: 3rem;
-        margin: 3rem auto;
+        margin: var(--section-space) auto;
         scroll-margin-top: 6rem;
     }
     .page-main > .content {

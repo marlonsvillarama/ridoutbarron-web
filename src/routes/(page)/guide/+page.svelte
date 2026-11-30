@@ -4,7 +4,7 @@
     import Hero from "#lib/components/page/hero.svelte";
     import Advice from "#lib/components/page/advice.svelte";
     import Latest from "#lib/components/guide/latest.svelte";
-    import Category from "#lib/components/guide/category.svelte";
+    import LinkList from "#lib/components/guide/link-list.svelte";
     import { getCategories } from "#lib/posts.js";
 
     let { data } = $props();
@@ -36,6 +36,8 @@
     description="Clear, plain-language answers to help you understand before you need to ask"
 />
 
+<!-- The firm's lattice, held in the open corner beside the intro and gone before the text. -->
+<div class="body pattern">
 <div class="page-main guide container" id="guide">
     <p class="summary">
         Legal processes can feel unfamiliar and overwhelming. Our guide explains common questions, key terms, and what to expect at each step in plain language, so you can make informed decisions with confidence.
@@ -69,15 +71,6 @@
             {/if}
         </section>
     {:else}
-        <section class="categories" aria-labelledby="cat-heading">
-            <h2 id="cat-heading">Browse by Category</h2>
-            <div class="split">
-                {#each articleCategories as category (category.slug)}
-                    <Category {...category} />
-                {/each}
-            </div>
-        </section>
-
         <div class="split">
             <div class="content">
                 <section class="latest" aria-labelledby="featured-heading">
@@ -106,19 +99,39 @@
 
             <aside>
                 <Advice />
+                <!-- the same list as "Other categories" on the category pages -->
+                <LinkList title="Browse by category"
+                    items={articleCategories.map(c => ({ link: c.link, title: c.name }))} />
             </aside>
         </div>
     {/if}
 </div>
+</div>
 
 <style>
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
+        position: relative;
+        isolation: isolate;
+        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
+        padding-top: var(--section-space);             /* …and puts the same gap back inside */
+        --pattern-tile: url(/images/svg/1_edited.svg);
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-size: clamp(260px, 24vw, 340px);
+        --pattern-position: 100% 0;
+        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
+    }
+    @media (max-width: 51.99rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
+    }
     .guide {
         display: flex;
         flex-direction: column;
         gap: 3rem;
         /* margin: 3rem auto 5rem; */
         margin: 0 auto;
-        padding-bottom: 5rem;
+        padding-bottom: var(--section-space);
         scroll-margin-top: 6rem;
     }
     .page-main > p.summary {
@@ -132,11 +145,6 @@
         line-height: 2.25rem;
         margin-bottom: 1rem;
     }
-    :global(.guide > .header > .categories > li > a.active) {
-        color: var(--accent);
-        border-color: var(--accent);
-        opacity: 1.0;
-    }
 
     .guide h2 {
         font: 700 clamp(1.375rem, 2.5vw, 1.75rem) var(--font-serif);
@@ -144,18 +152,6 @@
         text-wrap: balance;
         margin-bottom: 1rem;
     }
-    .categories > .split {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-    @media (min-width: 40rem) {
-        .categories > .split {
-            flex-direction: row;
-            flex-wrap: wrap;
-        }
-    }
-
 
     .guide > .split {
         display: flex;
@@ -184,7 +180,7 @@
     .guide > .split > aside {
         display: flex;
         flex-direction: column;
-        gap: 3rem;
+        gap: 2.5rem;   /* as on the category pages */
         position: sticky;
         top: 6rem;
     }

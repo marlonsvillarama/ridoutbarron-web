@@ -84,7 +84,7 @@
         /* margin: 7rem auto 5rem; */
         margin: 0 auto;
         /* padding-top: 7rem; */
-        padding-bottom: 5rem;
+        padding-bottom: var(--section-space);
     }
     .article > .back {
         display: flex;

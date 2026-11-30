@@ -24,15 +24,19 @@
     description="A small, dedicated team that works directly with you from first meeting to final resolution"
 />
 
+<!-- The firm's lattice, held in the open corner beside the intro and gone before the text. -->
+<div class="body pattern">
+<div class="container intro">
+    <p class="summary">
+        At Ridout Barron, our barristers and solicitors are easy to work with and will try to find creative solutions to our clients' problems.
+    </p>
+    <p>
+        As a small firm, we keep things personal. You'll work directly with the lawyers handling your file, not get passed down a chain. Meet the people behind the practice and the experience they bring to every client. Throughout our history, we have maintained our principles of integrity, quality, and flexibility. Our clients' success has always been our first priority.
+    </p>
+</div>
+
 <div class="page-main container" id="team">
     <div class="content">
-        <p class="summary">
-            At Ridout Barron, our barristers and solicitors are easy to work with and will try to find creative solutions to our clients' problems.
-        </p>
-        <p>
-            As a small firm, we keep things personal. You'll work directly with the lawyers handling your file, not get passed down a chain. Meet the people behind the practice and the experience they bring to every client. Throughout our history, we have maintained our principles of integrity, quality, and flexibility. Our clients' success has always been our first priority.
-        </p>
-
         <section class="people">
             <div class="group">
                 <h2>Our Lawyers</h2>
@@ -79,16 +83,44 @@
         <NewToWorking variant="link" />
     </aside>
 </div>
+</div>
 
 <style>
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
+        position: relative;
+        isolation: isolate;
+        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom: the lattice meets the photo */
+        padding-top: var(--section-space);             /* …and puts the same gap back inside */
+        --pattern-tile: url(/images/svg/1_edited.svg);
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-size: clamp(260px, 24vw, 340px);
+        --pattern-position: 100% 0;
+        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
+    }
+    @media (max-width: 51.99rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
+    }
+    /* the intro on its own row, so the lattice has the open space to its right */
+    .intro {
+        margin: 0 auto 3rem;
+    }
+    .intro > p {
+        max-width: 40rem;
+    }
+    .intro > p.summary {
+        font: 500 1.25rem var(--font-serif);
+        letter-spacing: -0.25px;
+        line-height: 2.25rem;
+        margin-bottom: 1rem;
+    }
     .page-main {
-        /* align-items: flex-start; */
         display: flex;
         flex-direction: column;
         gap: 3rem;
-        /* margin: 3rem auto 5rem; */
         margin: 0 auto;
-        padding-bottom: 5rem;
+        padding-bottom: var(--section-space);
         scroll-margin-top: 6rem;
     }
     @media (min-width: 80rem) {
@@ -102,25 +134,11 @@
         flex: 1;
         min-width: 0;
     }
-    .page-main > .content > p.summary {
-        /* color: var(--darker);
-        font: 400 clamp(1.25rem, 3vw, 1.5vw) var(--font-default);
-        line-height: clamp(1.25rem, 3vw, 2.5vw);
-        margin-bottom: 3rem; */
-        font: 500 1.25rem var(--font-serif);
-        letter-spacing: -0.25px;
-        line-height: 2.25rem;
-        margin-bottom: 1rem;
-    }
-    .page-main > .content > p {
-        max-width: 40rem;
-    }
     section {
         flex: 1;
         display: flex;
         flex-direction: column;
         gap: 4rem;
-        margin-top: 3rem;
     }
     section > .group > h2 {
         font: 700 2rem var(--font-serif);

@@ -25,9 +25,11 @@
     size="compact"
 />
 
+<!-- The firm's lattice, held in the open corner to the right of the bio and gone before the text. -->
+<div class="body pattern">
 <div class="container person">
     <nav class="back" aria-label="Breadcrumb">
-        <a href="/team"><i class="ph ph-arrow-left" aria-hidden="true"></i> The team</a>
+        <a href="/team"><i class="ph ph-arrow-left" aria-hidden="true"></i> <span>The team</span></a>
     </nav>
 
     <div class="layout">
@@ -76,11 +78,30 @@
         </a>
     </nav>
 </div>
+</div>
 
 <style>
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
+        position: relative;
+        isolation: isolate;
+        margin-top: calc(-1 * var(--section-space));   /* cancels the banner's margin-bottom: the lattice meets the photo */
+        padding-top: var(--section-space);             /* …and puts the same gap back inside */
+        --pattern-tile: url(/images/svg/1_edited.svg);
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-size: clamp(260px, 24vw, 340px);
+        --pattern-position: 100% 0;
+        /* a short strip along the top, where the bio runs to the right edge… */
+        --pattern-fade: radial-gradient(ellipse 80% 150px at 100% 0%, #000 0%, transparent 100%);
+    }
+    /* …and the corner, once there is open space to the right of the 40rem bio */
+    @media (min-width: 88rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 24% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%); }
+    }
     .person {
         margin: 0 auto;
-        padding-bottom: 5rem;
+        padding-bottom: var(--section-space);
     }
     .back { margin-bottom: 2rem; }
     .back > a {
@@ -92,7 +113,8 @@
         text-decoration: none;
         padding: 0.25rem 0;
     }
-    .back > a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    /* only the words underline, never the arrow */
+    .back > a:hover > span { text-decoration: underline; text-underline-offset: 0.2em; }
 
     .layout {
         display: grid;

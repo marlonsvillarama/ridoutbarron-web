@@ -15,7 +15,7 @@
             <a href="/contact" class="cta">Send us a message</a>
             <a href={office.phoneHref} class="phone">
                 <i class="ph ph-phone" aria-hidden="true"></i>
-                {office.phoneShort}
+                <span>{office.phoneShort}</span>
             </a>
         </div>
     </div>
@@ -27,7 +27,7 @@
         /* charcoal at the top, ending in the footer's --darkest so the two meet without a seam */
         background-image: linear-gradient(to bottom, var(--charcoal) 0%, var(--charcoal) 30%, rgb(41 41 41) 65%, var(--darkest) 100%);
         color: var(--white);
-        padding: clamp(3.5rem, 7vw, 6rem) 0;
+        padding: var(--section-space) 0;   /* the same as the other sections (v2.css) */
     }
     #closing > .container {
         margin: 0 auto;
@@ -63,7 +63,8 @@
         font-weight: 600;
         text-decoration: none;
     }
-    #closing .phone:hover {
+    /* only the number underlines, never the icon */
+    #closing .phone:hover > span {
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }

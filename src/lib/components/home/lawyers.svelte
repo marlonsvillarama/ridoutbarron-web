@@ -52,9 +52,6 @@
     #lawyers {
         background-color: var(--off-white);
     }
-    @media (min-width: 64rem) {
-        :global(.page-main) > #lawyers { padding-block: 4rem; }
-    }
     #lawyers > .container {
         margin: 0 auto;
     }

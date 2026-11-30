@@ -20,7 +20,6 @@
 <Hero
     background="/images/page/peak.avif"
     title={data.category.name}
-    description="{data.category.count} plain-language {data.category.count === 1 ? 'guide' : 'guides'} from our Guides & Resources"
     size="compact"
 />
 
@@ -43,7 +42,7 @@
     <!-- </div> -->
 
     <nav class="back" aria-label="Breadcrumb">
-        <a href="/guide"><i class="ph ph-arrow-left" aria-hidden="true"></i> All guides & resources</a>
+        <a href="/guide"><i class="ph ph-arrow-left" aria-hidden="true"></i> <span>All guides & resources</span></a>
     </nav>
 
     <div class="split">
@@ -74,7 +73,7 @@
         /* margin: 7rem auto 5rem; */
         margin: 0 auto;
         /* padding-top: 7rem; */
-        padding-bottom: 5rem;
+        padding-bottom: var(--section-space);
     }
     /* .categories > .split {
         display: flex;
@@ -126,5 +125,6 @@
         font-weight: 600;
         text-decoration: none;
     }
-    .back > a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    /* only the words underline, never the arrow */
+    .back > a:hover > span { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

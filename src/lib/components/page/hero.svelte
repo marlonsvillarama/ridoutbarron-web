@@ -43,7 +43,7 @@
         /* background */
         /* border-bottom: 1px solid var(--accent-lightest); */
         padding: 0 0 clamp(0rem, 3vw, 4rem);
-        margin-bottom: 3rem;
+        margin-bottom: var(--section-space);   /* the site's one vertical rhythm (static/styles/v2.css) */
         position: relative;
         height: 50vh;
         /* height: 100vh; */
@@ -75,7 +75,7 @@
     .hero.compact {
         height: auto;
         min-height: clamp(15rem, 34vh, 21rem);
-        margin-bottom: 2.5rem;
+        margin-bottom: var(--section-space);
         padding-bottom: 0;
     }
     .hero.compact > .container {

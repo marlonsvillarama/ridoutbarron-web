@@ -507,7 +507,7 @@
         background-color: var(--darkest);
         background-image: linear-gradient(to bottom, var(--charcoal) 0%, var(--charcoal) 40%, rgb(41 41 41) 75%, var(--darkest) 100%);
         color: var(--white);
-        padding: clamp(4rem, 8vw, 7rem) 0;
+        padding: var(--section-space) 0;
         scroll-margin-top: 4rem;
         /* the pattern again, in the open space below the phone number, fading before the form and the footer */
         position: relative;
