@@ -20,9 +20,6 @@
                     <a class="card" href="/expertise/{card.id}">
                         <h3>{card.label}</h3>
                         <p class="lede">{card.lede}</p>
-                        <ul class="scope">
-                            {#each card.scope as item}<li>{item}</li>{/each}
-                        </ul>
                         <span class="go">See {card.label} <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
                     </a>
                 </li>
@@ -80,12 +77,45 @@
         color: inherit;
         text-decoration: none;
         transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+        /* every card at least this tall; the grid's 1fr rows keep a row's cards the same height */
+        min-height: 17rem;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+    .card > * {
+        position: relative;
+        z-index: 1;
+    }
+    /* The firm's lattice, as on the pages: the same tile, faded out from the bottom-right corner. */
+    .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-color: var(--accent);
+        opacity: 0.16;
+        transition: opacity 300ms ease;
+        -webkit-mask:
+            radial-gradient(ellipse 85% 80% at 100% 100%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%),
+            var(--lattice-tile) 100% 100% / var(--lattice-size) repeat;
+        -webkit-mask-composite: source-in;
+        mask:
+            radial-gradient(ellipse 85% 80% at 100% 100%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%),
+            var(--lattice-tile) 100% 100% / var(--lattice-size) repeat;
+        mask-composite: intersect;
+    }
+    @supports not ((mask-image: url(x)) or (-webkit-mask-image: url(x))) {
+        .card::after { display: none; }
     }
     .card:hover,
     .card:focus-visible {
         transform: translateY(-2px);
         border-color: var(--accent);
     }
+    .card:hover::after,
+    .card:focus-visible::after { opacity: 0.26; }
     h3 {
         font: 400 1.375rem/1.25 var(--font-serif);
         color: var(--white);
@@ -95,27 +125,9 @@
         line-height: 1.55;
         color: var(--accent-lightest);
     }
-    .scope {
-        list-style: none;
-        display: grid;
-        gap: 0.375rem;
-        margin: 0.25rem 0 1rem;
-        padding-top: 0.875rem;
-        border-top: 1px solid rgb(255 255 255 / 0.1);
-        font-size: 0.9375rem;
-        color: var(--white);
-    }
-    .scope li::before {
-        content: "";
-        display: inline-block;
-        width: 0.3125rem;
-        height: 0.3125rem;
-        margin: 0 0.625rem 0.1875rem 0;
-        border-radius: 50%;
-        background-color: var(--accent);
-    }
     .go {
-        margin-top: auto;
+        /* the link follows the summary, so all the words sit at the top and the ring has the lower half */
+        margin-top: 0.25rem;
         align-self: flex-start;
         display: inline-flex;
         align-items: center;
@@ -132,7 +144,7 @@
         justify-content: center;
     }
     @media (prefers-reduced-motion: reduce) {
-        .card, .go i { transition: none; }
+        .card, .card::after, .go i { transition: none; }
         .card:hover, .card:focus-visible { transform: none; }
         .card:hover .go i, .card:focus-visible .go i { transform: none; }
     }

@@ -142,10 +142,8 @@
         isolation: isolate;
         /* The firm's lattice (the shared .pattern layer, static/styles/v2.css) in gold, in the open
            corner beside the heading, from the top edge; gone before the form and the aside. */
-        --pattern-tile: url(/images/svg/1_edited.svg);
         --pattern-color: var(--accent);
         --pattern-opacity: 0.14;
-        --pattern-size: clamp(260px, 24vw, 340px);
         --pattern-position: 100% 0;
         --pattern-fade: radial-gradient(ellipse 50% 520px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
     }

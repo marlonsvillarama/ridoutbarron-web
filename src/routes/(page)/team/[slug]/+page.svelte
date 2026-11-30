@@ -87,10 +87,8 @@
         isolation: isolate;
         margin-top: calc(-1 * var(--section-space));   /* cancels the banner's margin-bottom: the lattice meets the photo */
         padding-top: var(--section-space);             /* …and puts the same gap back inside */
-        --pattern-tile: url(/images/svg/1_edited.svg);
         --pattern-color: var(--accent);
         --pattern-opacity: 0.2;
-        --pattern-size: clamp(260px, 24vw, 340px);
         --pattern-position: 100% 0;
         /* a short strip along the top, where the bio runs to the right edge… */
         --pattern-fade: radial-gradient(ellipse 80% 150px at 100% 0%, #000 0%, transparent 100%);

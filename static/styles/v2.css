@@ -64,15 +64,28 @@ a i[class*="ph"] {
 }
 
 /*
- * The firm's line pattern (static/images/svg/1.svg), as a quiet signature. It is tinted
- * through a mask, so it takes the brand gold at low strength, and faded by a second mask
- * so it never sits behind body copy. The element must be positioned and isolated; the
- * layer sits behind its content.
- *   --pattern-opacity  strength (about 0.08 on light grounds, 0.07 on dark)
- *   --pattern-size     tile width
+ * The firm's lattice, one tile and one size for the whole site:
+ *   --lattice-tile  lattice.svg: 1_edited.svg with its frame fitted exactly to the drawing
+ *                   (0.023 0 785.704 660.5), so tiles meet without a seam either way.
+ *                   (1.svg leaves a gap between rows; 1_edited.svg a hairline between columns.)
+ *   --lattice-size  about 140px wide, in whole pixels both ways (143 × 120, the tile's own
+ *                   proportions within 0.2%), so rows and columns meet cleanly on dense screens
+ * The practice cards use these directly; everything else goes through .pattern below.
+ */
+:root {
+    --lattice-tile: url(/images/svg/lattice.svg);
+    --lattice-size: 143px 120px;
+}
+
+/*
+ * The lattice as a quiet signature. It is tinted through a mask, so it takes the brand gold at
+ * low strength, and faded by a second mask so it never sits behind body copy. The element must
+ * be positioned and isolated; the layer sits behind its content.
+ *   --pattern-opacity  strength (about 0.08 on light grounds, 0.07 on dark; 0.2 in page corners)
  *   --pattern-fade     where it shows: any gradient, black = visible, transparent = hidden
- *   --pattern-tile     the tile (default 1.svg; 1_edited.svg repeats without a seam between rows)
  *   --pattern-position where the tiling starts, e.g. 100% 0 to anchor it to the top-right corner
+ *   --pattern-color    the line colour
+ *   --pattern-tile, --pattern-size  overrides of the site's tile and size (normally left alone)
  */
 .pattern::before {
     content: "";
@@ -84,11 +97,11 @@ a i[class*="ph"] {
     opacity: var(--pattern-opacity, 0.08);
     -webkit-mask:
         var(--pattern-fade, linear-gradient(#000, #000)),
-        var(--pattern-tile, url(/images/svg/1.svg)) var(--pattern-position, 0 0) / var(--pattern-size, 220px) auto repeat;
+        var(--pattern-tile, var(--lattice-tile)) var(--pattern-position, 0 0) / var(--pattern-size, var(--lattice-size)) repeat;
     -webkit-mask-composite: source-in;
     mask:
         var(--pattern-fade, linear-gradient(#000, #000)),
-        var(--pattern-tile, url(/images/svg/1.svg)) var(--pattern-position, 0 0) / var(--pattern-size, 220px) auto repeat;
+        var(--pattern-tile, var(--lattice-tile)) var(--pattern-position, 0 0) / var(--pattern-size, var(--lattice-size)) repeat;
     mask-composite: intersect;
 }
 @supports not ((mask-image: url(x)) or (-webkit-mask-image: url(x))) {

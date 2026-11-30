@@ -115,10 +115,8 @@
         isolation: isolate;
         margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
         padding-top: var(--section-space);             /* …and puts the same gap back inside */
-        --pattern-tile: url(/images/svg/1_edited.svg);
         --pattern-color: var(--accent);
         --pattern-opacity: 0.2;
-        --pattern-size: clamp(260px, 24vw, 340px);
         --pattern-position: 100% 0;
         --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
     }

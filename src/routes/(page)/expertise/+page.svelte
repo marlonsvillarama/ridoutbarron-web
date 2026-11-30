@@ -76,9 +76,6 @@
     <a href="/expertise/{topic.id}" class="topic">
         <h3 class="title">{topic.label}</h3>
         <p class="lede">{topic.lede}</p>
-        <ul class="scope">
-            {#each topic.scope as item}<li>{item}</li>{/each}
-        </ul>
         <span class="view">
             Explore {topic.label}
             <i class="ph ph-arrow-right" aria-hidden="true"></i>
@@ -93,10 +90,8 @@
         isolation: isolate;
         display: flow-root;   /* keeps .page-main's top margin inside, so the text stays put */
         margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
-        --pattern-tile: url(/images/svg/1_edited.svg);
         --pattern-color: var(--accent);
         --pattern-opacity: 0.2;
-        --pattern-size: clamp(260px, 24vw, 340px);
         --pattern-position: 100% 0;
         --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
     }
@@ -137,6 +132,7 @@
         list-style: none;
         display: grid;
         grid-template-columns: 1fr;
+        grid-auto-rows: 1fr;   /* every card in a row the same height */
         gap: 1.25rem;
     }
     @media (min-width: 40rem) {
@@ -182,12 +178,47 @@
         text-decoration: none;
         transition: box-shadow 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
         width: 100%;
+        /* every card at least this tall; the grid's 1fr rows keep a row's cards the same height */
+        min-height: 17rem;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
     }
-    .topic:hover {
+    .topic > * {
+        position: relative;
+        z-index: 1;
+    }
+    /* The firm's lattice, as on the pages: the same tile, faded out from the bottom-right corner
+       (the same treatment as the home page's practice cards). */
+    .topic::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-color: var(--accent);
+        opacity: 0.2;
+        transition: opacity 300ms ease;
+        -webkit-mask:
+            radial-gradient(ellipse 85% 80% at 100% 100%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%),
+            var(--lattice-tile) 100% 100% / var(--lattice-size) repeat;
+        -webkit-mask-composite: source-in;
+        mask:
+            radial-gradient(ellipse 85% 80% at 100% 100%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%),
+            var(--lattice-tile) 100% 100% / var(--lattice-size) repeat;
+        mask-composite: intersect;
+    }
+    @supports not ((mask-image: url(x)) or (-webkit-mask-image: url(x))) {
+        .topic::after { display: none; }
+    }
+    .topic:hover,
+    .topic:focus-visible {
         border-color: var(--accent-lighter);
         box-shadow: 0 8px 24px -12px rgb(27 27 27 / 0.25);
         transform: translateY(-2px);
     }
+    .topic:hover::after,
+    .topic:focus-visible::after { opacity: 0.3; }
     .topic > .title {
         color: var(--darkest);
         font: 600 1.375rem var(--font-serif);
@@ -198,29 +229,10 @@
         line-height: 1.6;
         color: var(--dark);
     }
-    .topic > .scope {
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 0.375rem;
-        margin: 0.25rem 0 0.5rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid var(--accent-lightest);
-        font-size: 0.9375rem;
-        color: var(--darker);
-        flex: 1;
-    }
-    .topic > .scope > li::before {
-        content: "";
-        display: inline-block;
-        width: 0.375rem;
-        height: 0.375rem;
-        border-radius: 50%;
-        background-color: var(--accent);
-        margin-right: 0.625rem;
-        vertical-align: middle;
-    }
     .topic > .view {
+        /* the link follows the summary, so all the words sit at the top and the ring has the lower half */
+        margin-top: 0.25rem;
+        align-self: flex-start;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
@@ -308,5 +320,7 @@
     @media (prefers-reduced-motion: reduce) {
         .next .finder > a > i { transition: none; }
         .next .finder > a:hover > i { transform: none; }
+        .topic, .topic::after, .topic > .view > i { transition: none; }
+        .topic:hover, .topic:focus-visible, .topic:hover > .view > i { transform: none; }
     }
 </style>
