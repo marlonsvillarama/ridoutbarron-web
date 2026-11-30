@@ -5,17 +5,17 @@
     const lawyers = [
         {
             slug: 'peter',
-            area: 'Partner · Civil litigation',
+            title: 'Partner',
             fact: 'More than 30 years in litigation, before courts up to the Alberta Court of Appeal and the Federal Court of Appeal.'
         },
         {
             slug: 'jacqui',
-            area: 'Partner · Wills and estates',
+            title: 'Partner',
             fact: 'More than 35 years in wills and estates, and a third-generation Calgarian.'
         },
         {
             slug: 'lilian',
-            area: 'Associate',
+            title: 'Associate',
             fact: 'Joined in 2025 after three years helping clients with Student Legal Services of Edmonton.'
         }
     ].map(l => ({ ...l, ...getPerson(l.slug) }));
@@ -37,7 +37,7 @@
                         </span>
                         <span class="body">
                             <span class="name">{person.name}</span>
-                            <span class="area">{person.area}</span>
+                            <span class="title">{person.title}</span>
                             <span class="fact">{person.fact}</span>
                             <span class="bio">Read {person.first}’s bio</span>
                         </span>
@@ -152,7 +152,7 @@
     }
     .card:hover .name,
     .card:focus-visible .name { background-size: 100% 1px; }
-    .area {
+    .title {
         font-size: 0.9375rem;
         font-weight: 500;
         color: var(--accent-ink);
