@@ -1,8 +1,7 @@
 <script>
 // @ts-nocheck
 
-    import { onMount } from "svelte";
-    import Hero from "#lib/components/hero.svelte";
+    import Hero from "#lib/components/page/hero.svelte";
     import Advice from "#lib/components/page/advice.svelte";
     import Latest from "#lib/components/guide/latest.svelte";
     import LinkList from "#lib/components/guide/link-list.svelte";
@@ -21,56 +20,36 @@
             return terms.every(t => haystack.includes(t));
         })
     );
-    // The hero's button links to #search: once there, the cursor goes into the box, ready to type.
-    let input = $state();
-    onMount(() => {
-        const focusSearch = () => { if (location.hash === '#search') input?.focus({ preventScroll: true }); };
-        focusSearch();
-        addEventListener('hashchange', focusSearch);
-        return () => removeEventListener('hashchange', focusSearch);
-    });
-
     let grouped = $derived(articleCategories.map(c => ({
         ...c,
         posts: data.posts.filter(p => p.categorySlug === c.slug)
     })));
 </script>
 
-<!--
-  Version 2 of /guide, for comparison: the practice-area pages' full-screen hero on its dark ground,
-  running into the intro on charcoal. Everything from the search down is as on /guide.
--->
+<!-- The earlier /guide, kept at /v1/guide for comparison (photo banner, light intro). -->
 <svelte:head>
-	<title>Ridout Barron - Barristers & Solicitors | Guides & Resources</title>
     <meta name="robots" content="noindex" />
+	<title>Ridout Barron - Barristers & Solicitors | Guides & Resources</title>
 </svelte:head>
 
 <Hero
-    title={['Guides & Resources']}
-    blurb="Clear, plain-language answers to help you understand before you need to ask"
-    media="ground"
-    cta="Search the guides"
-    ctaHref="#search"
-    callLabel="Call"
+    background="/images/page/peak.avif"
+    title="Guides & Resources"
+    description="Clear, plain-language answers to help you understand before you need to ask"
 />
 
-<div class="page-main v2">
-    <!-- The intro, on the charcoal the hero fades into. -->
-    <section id="intro" class="screen on-dark pattern" aria-label="About our guides">
-        <div class="container">
-            <p class="summary">
-                Legal processes can feel unfamiliar and overwhelming. Our guide explains common questions, key terms, and what to expect at each step in plain language, so you can make informed decisions with confidence.
-            </p>
-        </div>
-    </section>
-</div>
-
+<!-- The firm's lattice, held in the open corner beside the intro and gone before the text. -->
+<div class="body pattern">
 <div class="page-main guide container" id="guide">
-    <search class="search" id="search" aria-label="Search the guide">
+    <p class="summary">
+        Legal processes can feel unfamiliar and overwhelming. Our guide explains common questions, key terms, and what to expect at each step in plain language, so you can make informed decisions with confidence.
+    </p>
+
+    <search class="search" aria-label="Search the guide">
         <label for="guide-search">Search {data.posts.length} articles</label>
         <div class="search-box">
             <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" id="guide-search" bind:this={input} bind:value={query}
+            <input type="search" id="guide-search" bind:value={query}
                 placeholder="Try “probate” or “lawsuit”" autocomplete="off" />
         </div>
     </search>
@@ -129,33 +108,22 @@
         </div>
     {/if}
 </div>
+</div>
 
 <style>
-    /* ── The intro, on the charcoal the hero ends in, so the two read as one dark opening ── */
-    #intro {
-        background-color: var(--charcoal);
-        color: var(--white);
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
         position: relative;
         isolation: isolate;
-        /* the firm's lattice, faint (as on the practice-area pages), in the open space beside the
-           centred text, at the lower right; on a phone, a strip at the top-right corner */
-        --pattern-opacity: 0.07;
-        --pattern-fade: radial-gradient(ellipse 35% 80% at 100% 100%, #000 0%, transparent 100%);
+        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
+        padding-top: var(--section-space);             /* …and puts the same gap back inside */
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-position: 100% 0;
+        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
     }
-    @media (max-width: 59.99rem) {
-        #intro { --pattern-fade: radial-gradient(ellipse 80% 25% at 100% 0%, #000 0%, transparent 100%); }
-    }
-    /* one centred column, on the hero's centre line */
-    #intro > .container {
-        margin: 0 auto;
-        max-width: 48rem;
-        text-align: center;
-    }
-    #intro .summary {
-        font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.4 var(--font-serif);
-        letter-spacing: -0.01em;
-        color: var(--white);
-        text-wrap: balance;
+    @media (max-width: 51.99rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
     }
     .guide {
         display: flex;
@@ -163,10 +131,9 @@
         gap: 3rem;
         /* margin: 3rem auto 5rem; */
         margin: 0 auto;
-        padding: var(--section-space) 0;
+        padding-bottom: var(--section-space);
+        scroll-margin-top: 6rem;
     }
-    /* the hero's button lands on the search, clear of the fixed header */
-    .search { scroll-margin-top: 7rem; }
     .page-main > p.summary {
         max-width: 38rem;
         /* color: var(--darker);

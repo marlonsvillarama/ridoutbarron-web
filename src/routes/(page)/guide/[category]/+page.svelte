@@ -53,10 +53,10 @@
         </div>
 
         <aside>
-            <Advice />
             {#if area}<PracticePanel {area} />{/if}
             <LinkList title="Other categories"
                 items={data.categories.filter(c => c.slug !== data.category.slug).map(c => ({ link: c.link, title: c.name }))} />
+            <Advice />
             <!-- <ul>
                 {#each data.categories as cat (cat.slug)}
                     <li class:active={cat.slug === data.category.slug}>

@@ -1,6 +1,6 @@
 <script>
     // @ts-nocheck
-    import Hero from "#lib/components/page/hero.svelte";
+    import Hero from "#lib/components/hero.svelte";
     import Advice from "#lib/components/page/advice.svelte";
     import NewToWorking from "#lib/components/page/new-to-working.svelte";
     import { team } from "#lib/team.js";
@@ -15,24 +15,26 @@
 </svelte:head>
 
 <Hero
-    background="/images/page/lion-bridge.avif"
-    // texts={[
-    //     'At Ridout Barron, our barristers and solicitors are easy to work with and will try to find creative solutions to our clients\' problems.',
-    //     'Throughout our history, we have maintained our principles of integrity, quality, and flexibility. Our clients\' success has always been our first priority.'
-    // ]}
-    title="Meet The Team"
-    description="A small, dedicated team that works directly with you from first meeting to final resolution"
+    title={['Meet The Team']}
+    blurb="A small, dedicated team that works directly with you from first meeting to final resolution"
+    media="ground"
+    cta="Meet our lawyers"
+    ctaHref="#team"
+    callLabel="Call"
 />
 
-<!-- The firm's lattice, held in the open corner beside the intro and gone before the text. -->
-<div class="body pattern">
-<div class="container intro">
-    <p class="summary">
-        At Ridout Barron, our barristers and solicitors are easy to work with and will try to find creative solutions to our clients' problems.
-    </p>
-    <p>
-        As a small firm, we keep things personal. You'll work directly with the lawyers handling your file, not get passed down a chain. Meet the people behind the practice and the experience they bring to every client. Throughout our history, we have maintained our principles of integrity, quality, and flexibility. Our clients' success has always been our first priority.
-    </p>
+<div class="page-main v2">
+    <!-- The intro, on the charcoal the hero fades into. -->
+    <section id="intro" class="screen on-dark pattern" aria-label="About our team">
+        <div class="container">
+            <p class="summary">
+                At Ridout Barron, our barristers and solicitors are easy to work with and will try to find creative solutions to our clients' problems.
+            </p>
+            <p class="more">
+                As a small firm, we keep things personal. You'll work directly with the lawyers handling your file, not get passed down a chain. Meet the people behind the practice and the experience they bring to every client. Throughout our history, we have maintained our principles of integrity, quality, and flexibility. Our clients' success has always been our first priority.
+            </p>
+        </div>
+    </section>
 </div>
 
 <div class="page-main container" id="team">
@@ -79,56 +81,63 @@
         </section>
     </div>
     <aside>
-        <Advice />
         <NewToWorking variant="link" />
+        <Advice />
     </aside>
-</div>
 </div>
 
 <style>
-    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
-    .body {
+    /* ── The intro, on the charcoal the hero ends in, so the two read as one dark opening ── */
+    #intro {
+        background-color: var(--charcoal);
+        color: var(--white);
         position: relative;
         isolation: isolate;
-        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom: the lattice meets the photo */
-        padding-top: var(--section-space);             /* …and puts the same gap back inside */
-        --pattern-color: var(--accent);
-        --pattern-opacity: 0.2;
-        --pattern-position: 100% 0;
-        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
+        /* the firm's lattice, faint (as on the practice-area pages), in the open space beside the
+           centred text, at the lower right; on a phone, a strip at the top-right corner */
+        --pattern-opacity: 0.07;
+        --pattern-fade: radial-gradient(ellipse 35% 80% at 100% 100%, #000 0%, transparent 100%);
     }
-    @media (max-width: 51.99rem) {
-        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
+    @media (max-width: 59.99rem) {
+        #intro { --pattern-fade: radial-gradient(ellipse 80% 25% at 100% 0%, #000 0%, transparent 100%); }
     }
-    /* the intro on its own row, so the lattice has the open space to its right */
-    .intro {
-        margin: 0 auto 3rem;
+    /* one centred column, on the hero's centre line: the summary, then the paragraph under it */
+    #intro > .container {
+        margin: 0 auto;
+        max-width: 48rem;
+        display: grid;
+        justify-items: center;
+        gap: 1.5rem;
+        text-align: center;
     }
-    .intro > p {
-        max-width: 40rem;
+    #intro .summary {
+        font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.4 var(--font-serif);
+        letter-spacing: -0.01em;
+        color: var(--white);
+        text-wrap: balance;
     }
-    .intro > p.summary {
-        font: 500 1.25rem var(--font-serif);
-        letter-spacing: -0.25px;
-        line-height: 2.25rem;
-        margin-bottom: 1rem;
+    #intro .more {
+        color: var(--accent-lightest);
+        font-size: 1.0625rem;
+        line-height: 1.75;
+        max-width: 60ch;
     }
-    .page-main {
+    #team {
         display: flex;
         flex-direction: column;
         gap: 3rem;
         margin: 0 auto;
-        padding-bottom: var(--section-space);
-        scroll-margin-top: 6rem;
+        padding: var(--section-space) 0;
+        scroll-margin-top: 5rem;   /* the hero's button lands here, clear of the fixed header */
     }
     @media (min-width: 80rem) {
-        .page-main {
+        #team {
             flex-direction: row;
             align-items: flex-start;
             gap: 5rem;
         }
     }
-    .page-main > .content {
+    #team > .content {
         flex: 1;
         min-width: 0;
     }
@@ -245,7 +254,7 @@
         .person:hover .read > i, .person:focus-visible .read > i { transform: none; }
     }
 
-    .page-main > aside {
+    #team > aside {
         display: flex;
         flex-direction: column;
         gap: 2.5rem;
@@ -253,16 +262,16 @@
         top: 6rem;
     }
     @media (min-width: 60rem) {
-        .page-main > aside {
+        #team > aside {
             flex-direction: row;
             gap: 3rem;
         }
     }
     @media (min-width: 60rem) and (max-width: 79.99rem) {
-        .page-main > aside > :global(*) { flex: 1; }
+        #team > aside > :global(*) { flex: 1; }
     }
     @media (min-width: 80rem) {
-        .page-main > aside {
+        #team > aside {
             flex-direction: column;
             flex: 0 0 22rem;
         }

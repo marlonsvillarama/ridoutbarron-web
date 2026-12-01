@@ -140,10 +140,19 @@
         gap: 3rem;
         margin-top: 2rem;
     }
+    /* Wide screens: the text and sidebar sit together in the centre (40rem + 5rem + 22rem),
+       with the breadcrumb on the text's left edge. */
     @media (min-width: 60rem) {
+        .article > .back,
+        .article > .split {
+            max-width: 68rem;
+            margin-inline: auto;
+        }
         .article > .split {
             flex-direction: row;
             align-items: flex-start;
+            justify-content: space-between;
+            gap: clamp(3rem, 5vw, 5rem);
         }
     }
     .article > .split > .content {
@@ -227,7 +236,8 @@
     }
     @media (min-width: 60rem) {
         .article > .split > aside {
-            width: min(30%, 22rem);
+            flex: 0 1 22rem;
+            min-width: 16rem;
         }
     }
 </style>

@@ -1,7 +1,7 @@
 <script>
 // @ts-nocheck
 
-    import Hero from "#lib/components/hero.svelte";
+    import Hero from "#lib/components/page/hero.svelte";
     import Featured from "#lib/components/guide/featured.svelte";
     import { practiceAreas } from "#lib/expertise.js";
     import { office } from "#lib/office.js";
@@ -13,42 +13,31 @@
     const topics = practiceAreas;
 </script>
 
-<!--
-  Version 2 of /expertise, for comparison: the practice-area pages' full-screen hero on its dark
-  ground, running into the intro on charcoal. Everything from Practice Areas down is as on /expertise.
--->
+<!-- The earlier /expertise, kept at /v1/expertise for comparison (photo banner, light intro). -->
 <svelte:head>
-	<title>Ridout Barron - Barristers & Solicitors | Our Expertise</title>
     <meta name="robots" content="noindex" />
-    <meta name="page-type" content="service" />
-    <meta name="site-kind" content="other" />
+	<title>Ridout Barron - Barristers & Solicitors | Our Expertise</title>
 </svelte:head>
 
 <Hero
-    title={['Our Expertise']}
-    blurb="Focused legal counsel for the moments that matter most in your life and business"
-    media="ground"
-    cta="Explore practice areas"
-    ctaHref="#areas"
-    callLabel="Call"
+    background="/images/page/building-vertical.avif"
+    title="Our Expertise"
+    description="Focused legal counsel for the moments that matter most in your life and business"
 />
 
-<div class="page-main v2">
-    <!-- The intro, on the charcoal the hero fades into. -->
-    <section id="intro" class="screen on-dark pattern" aria-label="About our practice">
-        <div class="container">
-            <p class="summary">
-                At Ridout Barron, our clients’ success is our priority. We understand that spending money and time on legal help is something most people wish to avoid. We strive to give our clients excellent value for the time and money they invest.
-            </p>
-            <p class="more">
-                Every legal matter is personal to the people involved. Our practice areas reflect years of work alongside Calgary individuals, families, and businesses. Whatever brings you to us, you can expect clear advice, practical strategy, and a team that knows Alberta law and the local courts.
-            </p>
-        </div>
-    </section>
-</div>
-
+<!-- The firm's lattice, held in the open corner beside the intro and gone before the text and cards. -->
+<div class="body pattern">
 <div class="page-main container" id="expertise">
-    <section class="areas" id="areas" aria-labelledby="areas-heading">
+    <div class="content">
+        <p class="summary">
+            At Ridout Barron, our clients’ success is our priority. We understand that spending money and time on legal help is something most people wish to avoid. We strive to give our clients excellent value for the time and money they invest.
+        </p>
+        <p>
+            Every legal matter is personal to the people involved. Our practice areas reflect years of work alongside Calgary individuals, families, and businesses. Whatever brings you to us, you can expect clear advice, practical strategy, and a team that knows Alberta law and the local courts.
+        </p>
+    </div>
+
+    <section class="areas" aria-labelledby="areas-heading">
         <h2 id="areas-heading">Practice Areas</h2>
         <ul class="tabs">
             {#each topics as topic}
@@ -83,6 +72,7 @@
     </section>
 
 </div>
+</div>
 
 {#snippet Topic(topic)}
     <a href="/expertise/{topic.id}" class="topic">
@@ -96,49 +86,44 @@
 {/snippet}
 
 <style>
-    /* ── The intro, on the charcoal the hero ends in, so the two read as one dark opening ── */
-    #intro {
-        background-color: var(--charcoal);
-        color: var(--white);
+    /* the shared .pattern layer (static/styles/v2.css), with the seamless tile, anchored top-right */
+    .body {
         position: relative;
         isolation: isolate;
-        /* the firm's lattice, faint (as on the practice-area pages), in the open space under the
-           centred text, at the lower right; on a phone, a strip at the top-right corner */
-        --pattern-opacity: 0.07;
-        --pattern-fade: radial-gradient(ellipse 35% 80% at 100% 100%, #000 0%, transparent 100%);
+        display: flow-root;   /* keeps .page-main's top margin inside, so the text stays put */
+        margin-top: calc(-1 * var(--section-space));   /* cancels the hero's margin-bottom (page/hero.svelte): the lattice meets the photo */
+        --pattern-color: var(--accent);
+        --pattern-opacity: 0.2;
+        --pattern-position: 100% 0;
+        --pattern-fade: radial-gradient(ellipse 55% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%);
     }
-    @media (max-width: 59.99rem) {
-        #intro { --pattern-fade: radial-gradient(ellipse 80% 25% at 100% 0%, #000 0%, transparent 100%); }
+    @media (max-width: 51.99rem) {
+        .body { --pattern-fade: radial-gradient(ellipse 100% 200px at 100% 0%, #000 0%, transparent 100%); }
     }
-    /* one centred column, on the hero's centre line: the summary, then the paragraph under it */
-    #intro > .container {
-        margin: 0 auto;
-        max-width: 48rem;
-        display: grid;
-        justify-items: center;
-        gap: 1.5rem;
-        text-align: center;
-    }
-    #intro .summary {
-        font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.4 var(--font-serif);
-        letter-spacing: -0.01em;
-        color: var(--white);
-        text-wrap: balance;
-    }
-    #intro .more {
-        color: var(--accent-lightest);
-        font-size: 1.0625rem;
-        line-height: 1.75;
-        max-width: 60ch;
-    }
-    #expertise {
+    .page-main {
         display: flex;
         flex-direction: column;
         gap: 3rem;
         margin: var(--section-space) auto;
+        scroll-margin-top: 6rem;
     }
-    /* the hero's button lands here, clear of the fixed header */
-    .areas { scroll-margin-top: 6.5rem; }
+    .page-main > .content {
+        max-width: 38rem;
+    }
+    .page-main > .content > p {
+        color: var(--darker);
+        font: 400 1.0625rem var(--font-default);
+        line-height: 1.75;
+    }
+    .page-main > .content > p:not(:last-of-type) {
+        margin-bottom: 1rem;
+    }
+    .page-main > .content > p.summary {
+        font: 500 1.25rem var(--font-serif);
+        letter-spacing: -0.25px;
+        line-height: 2.25rem;
+        margin-bottom: 1rem;
+    }
     .areas > h2,
     .featured > h2 {
         font: 700 clamp(1.5rem, 3vw, 2rem) var(--font-serif);
