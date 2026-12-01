@@ -52,6 +52,7 @@
         <a href="/contact"
             class:active={page.url.pathname.startsWith('/contact')}
             >Contact Us</a>
+        <a class="finder" href="/services" class:active={page.url.pathname.startsWith('/services')}>Find a lawyer</a>
         <a class="call" href={office.phoneHref}>
             <!-- <i class="ph ph-phone" aria-hidden="true"></i> -->
             Call {office.phoneShort}
@@ -64,6 +65,9 @@
         <li><a href="/guide" class:active={page.url.pathname.startsWith('/guide')} aria-current={page.url.pathname.startsWith('/guide') ? 'page' : undefined}>Guide</a></li>
         <li><a href="/contact" class:active={page.url.pathname.startsWith('/contact')} aria-current={page.url.pathname.startsWith('/contact') ? 'page' : undefined}>Contact Us</a></li>
     </ul>
+    <!-- The questionnaire, one step from every page: outlined, so the menu's links still lead. -->
+    <a class="finder" href="/services" class:active={page.url.pathname.startsWith('/services')}
+        aria-current={page.url.pathname.startsWith('/services') ? 'page' : undefined}>Find a lawyer</a>
     <a class="phone" href={office.phoneHref}>
         <!-- <i class="ph ph-phone" aria-hidden="true"></i> -->
         <span>{office.phoneShort}</span>
@@ -105,7 +109,7 @@
         align-self: center;
     }
     nav > .call-mobile:hover { background-color: rgb(255 255 255 / 0.12); }
-    @media (min-width: 60rem) {
+    @media (min-width: 72rem) {
         nav > .call-mobile { display: none; }
     }
     nav > .menu {
@@ -123,7 +127,7 @@
         color: var(--white);
     }
 
-    @media (min-width: 60rem) {
+    @media (min-width: 72rem) {
         nav > ul {
             display: flex;
         }
@@ -145,10 +149,31 @@
     nav > ul > li > a:not(.active):hover {
         background-color: var(--darker);
     }
-    .phone {
+    .phone,
+    nav > .finder {
         display: none;
     }
-    @media (min-width: 60rem) {
+    @media (min-width: 72rem) {
+        nav > .finder {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 0.5rem;
+            border: 1px solid var(--accent);
+            border-radius: 3rem;
+            color: var(--white);
+            font: 500 0.875rem var(--font-default);
+            padding: 0.4375rem 1rem;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 150ms ease, border-color 150ms ease;
+        }
+        nav > .finder:hover,
+        nav > .finder.active {
+            background-color: var(--accent-ink);
+            border-color: var(--accent-ink);
+        }
+    }
+    @media (min-width: 72rem) {
         .phone {
             display: flex;
             align-items: center;
@@ -199,7 +224,7 @@
             transform: translateX(100%);
         }
     }
-    @media (min-width: 60rem) {
+    @media (min-width: 72rem) {
         nav > .mobile-menu,
         nav > .mobile-menu:popover-open {
             display: none;
@@ -234,6 +259,18 @@
     nav > .mobile-menu > a.active {
         color: var(--accent-on-dark);
     }
+    /* the questionnaire: an outlined pill above the call button */
+    nav > .mobile-menu > a.finder {
+        display: flex;
+        justify-content: center;
+        margin: auto 2rem 0.75rem;
+        padding: 1rem 1.5rem;
+        border: 1px solid var(--accent);
+        border-radius: 3rem;
+        font: 600 1rem var(--font-default);
+    }
+    nav > .mobile-menu > a.finder.active { color: var(--white); background-color: var(--accent-ink); }
+    nav > .mobile-menu > a.finder + a.call { margin-top: 0; }
     nav > .mobile-menu > a.call {
         display: flex;
         align-items: center;

@@ -58,6 +58,8 @@
                         </div>
                     </details>
                 {/each}
+                <!-- for anyone on the wrong area: the questionnaire points them to the right person -->
+                <p class="none">None of these? <a href="/services">Answer a few quick questions</a> and we’ll point you to the right person.</p>
             </div>
         </div>
     </section>
@@ -208,6 +210,18 @@
     }
     #situations .list { border-top: 1px solid rgb(255 255 255 / 0.14); }
     #situations details { border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+    #situations .none {
+        margin-top: 1.5rem;
+        color: var(--accent-lightest);
+        line-height: 1.6;
+    }
+    #situations .none a {
+        color: var(--accent-on-dark);
+        font-weight: 500;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 0.25em;
+    }
+    #situations .none a:hover { color: var(--white); }
     #situations summary {
         list-style: none;
         cursor: pointer;

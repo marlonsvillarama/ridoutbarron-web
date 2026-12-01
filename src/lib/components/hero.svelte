@@ -16,7 +16,11 @@
         blurb = "We aim to be a full-service firm to families and individuals, addressing all of life's legal needs as they arise - from wills, to corporate matters, to real estate and, if necessary, litigation.",
         cta = 'Send us a message',
         // where the main button goes: the contact page, or a form further down the same page
-        ctaHref = '/contact'
+        ctaHref = '/contact',
+        // about half a screen tall, for a page whose content should start on the first screen
+        short = false,
+        // false: no button and call link (the page itself is the action)
+        actions = true
     } = $props();
 
     let video = $state();
@@ -41,7 +45,7 @@
 </script>
 
 <!-- A placeholder takes the photograph's layout, so the page reads as it will once the photo arrives. -->
-<div class="hero on-dark" class:is-photo={(media === 'image' && image) || media === 'placeholder' || media === 'ground'}>
+<div class="hero on-dark" class:is-photo={(media === 'image' && image) || media === 'placeholder' || media === 'ground'} class:short>
     {#if media === 'image' && image}
     <img class="media photo" src={image.src} srcset={image.srcset} sizes="100vw" alt={image.alt}
         style:object-position={image.position ?? '50% 30%'} fetchpriority="high" decoding="async" />
@@ -67,6 +71,7 @@
         <div class="slogan">
             <h1>{#each title as line, i}{#if i > 0}<br/>{/if}{line}{/each}</h1>
             <p>{blurb}</p>
+            {#if actions}
             <div class="cta">
                 <div class="actions">
                     <a href={ctaHref} id="consult">{cta}</a>
@@ -76,6 +81,7 @@
                     </a>
                 </div>
             </div>
+            {/if}
         </div>
     </div>
 </div>
@@ -277,6 +283,31 @@
         }
         .hero.is-photo > .container > .slogan {
             bottom: clamp(1.5rem, 5svh, 3rem);
+        }
+    }
+
+    /* Short: about half a screen, the words low on the ground. On a phone the ground fills it
+       (no 4:3 photo crop), since there is no photograph to keep whole. */
+    .hero.short {
+        height: clamp(24rem, 58svh, 36rem);
+        min-height: 0;
+    }
+    .hero.short > .container > .slogan > h1 {
+        font-size: clamp(2.25rem, 4vw, 3.75rem);
+    }
+    .hero.short > .container > .slogan {
+        gap: 1rem;
+    }
+    @media (max-width: 39.99rem) {
+        .hero.short.is-photo > .media,
+        .hero.short.is-photo > .overlay {
+            height: 100%;
+            aspect-ratio: auto;
+        }
+        .hero.short.is-photo > .overlay {
+            background:
+                linear-gradient(to bottom, rgb(20 18 16 / 0.55) 0%, rgb(20 18 16 / 0) 30%),
+                linear-gradient(to bottom, rgb(52 51 51 / 0) 40%, var(--charcoal) 100%);
         }
     }
 </style>

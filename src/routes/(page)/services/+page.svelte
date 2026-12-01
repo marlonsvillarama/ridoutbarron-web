@@ -1,7 +1,7 @@
 <script>
 // @ts-nocheck
     import { onMount, tick } from "svelte";
-    import Hero from "#lib/components/page/hero.svelte";
+    import Hero from "#lib/components/hero.svelte";
     import { reasons, audiences, timings, getReason } from "#lib/questionnaire.js";
     import { getSituation, guideLabels } from "#lib/situations.js";
     import { practiceAreas, people } from "#lib/expertise.js";
@@ -104,15 +104,17 @@
 </script>
 
 <svelte:head>
-	<title>Ridout Barron - Barristers & Solicitors | Services</title>
+	<title>Find the right lawyer | Ridout Barron</title>
 	<meta name="description" content="Answer a few quick questions and we’ll point you to the right person at Ridout Barron." />
 </svelte:head>
 
+<!-- The site's dark hero, short: the first question starts on the first screen. -->
 <Hero
-    background="/images/page/peace-bridge-inner.avif"
-    title="Services"
-    description="A few quick questions, then we’ll point you to the person who can help."
-    size="compact"
+    title={['Find the right lawyer']}
+    blurb="A few quick questions, then we’ll point you to the person who can help."
+    media="ground"
+    short
+    actions={false}
 />
 
 <div class="page-main container services">
@@ -158,7 +160,7 @@
                     <div class="nav">
                         {#if step > 0}
                             <button type="button" class="back" onclick={back}>
-                                <i class="ph ph-arrow-left" aria-hidden="true"></i> Back
+                                <i class="ph ph-arrow-left" aria-hidden="true"></i> <span>Back</span>
                             </button>
                         {/if}
                         <button type="submit" class="next" disabled={!answers[current]}>
@@ -207,10 +209,11 @@
                         <aside class="who">
                             <h3 class="who-heading">Who you’ll talk to</h3>
                             <ul class="people">
-                                {#each team as person, i (person.slug)}
-                                    <li class:lead={i === 0}>
+                                <!-- everyone the same size: no one lawyer is "the lead" (messages go to the shared inbox) -->
+                                {#each team as person (person.slug)}
+                                    <li>
                                         <a href={person.link}>
-                                            <img src={person.image} alt="" width={i === 0 ? 64 : 44} height={i === 0 ? 64 : 44} loading="lazy" />
+                                            <img src={person.image} alt="" width="56" height="56" loading="lazy" />
                                             <span>
                                                 <span class="name">{person.name}</span>
                                                 <span class="role">{person.role}</span>
@@ -233,7 +236,7 @@
                     </div>
 
                     <button type="button" class="restart" onclick={restart}>
-                        <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Start over
+                        <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> <span>Start over</span>
                     </button>
                 </div>
             {/if}
@@ -253,7 +256,7 @@
 <style>
     .services {
         margin: 0 auto;
-        padding-bottom: var(--section-space);
+        padding: var(--section-space) 0;
     }
     .noscript {
         background: var(--accent-very-light);
@@ -273,29 +276,37 @@
             justify-content: space-between;
             gap: 4rem;
             align-items: start;
+            /* the questions and the sidebar sit together in the centre (44rem + 4rem + 20rem) */
+            max-width: 68rem;
+            margin-inline: auto;
         }
         .layout:has(.flow.done) { grid-template-columns: minmax(0, 1fr); }
         .talk { position: sticky; top: 7rem; margin-top: 3.25rem; }
     }
+    /* the site's open sidebar panel: a gold rule, a serif heading, no box */
     .talk {
-        border-top: 2px solid var(--darkest);
-        padding-top: 1.25rem;
+        border-top: 2px solid var(--accent);
+        padding-top: 1.5rem;
     }
     .talk h2 {
-        font: 600 1.25rem/1.3 var(--font-default);
+        font: 500 1.375rem/1.3 var(--font-serif);
         color: var(--darkest);
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.75rem;
     }
-    .talk p { color: var(--dark); line-height: 1.55; }
+    .talk p { color: var(--dark); line-height: 1.65; }
+    /* the number large in the serif, as on the contact page */
     .talk-phone {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.625rem;
         margin: 1rem 0 0.375rem;
-        color: var(--accent-ink);
-        font: 600 1.375rem var(--font-default);
+        color: var(--darkest);
+        font: 400 clamp(1.625rem, 2.2vw, 1.875rem)/1.2 var(--font-serif);
+        letter-spacing: -0.02em;
         text-decoration: none;
     }
+    .talk-phone > i { color: var(--accent-ink); font-size: 0.8em; }
+    .talk-phone:hover { color: var(--accent-ink); }
     /* only the number underlines, never the icon */
     .talk-phone:hover > span { text-decoration: underline; text-underline-offset: 0.2em; }
     .talk .hours { font-size: 0.9375rem; color: var(--text-muted); }
@@ -327,7 +338,8 @@
     legend { padding: 0; width: 100%; }
     legend h2,
     .result h2 {
-        font: 600 clamp(1.75rem, 3.5vw, 2.5rem)/1.15 var(--font-serif);
+        font: 500 clamp(1.75rem, 3.5vw, 2.5rem)/1.15 var(--font-serif);
+        letter-spacing: -0.02em;
         color: var(--darkest);
         text-wrap: balance;
         outline: none;
@@ -357,11 +369,12 @@
         cursor: pointer;
         transition: border-color 150ms ease, background-color 150ms ease;
     }
-    .option:hover { border-color: var(--accent-ink); }
+    .option:hover { border-color: var(--accent); }
+    /* chosen: the brand's gold, never black */
     .option.selected {
-        border-color: var(--darkest);
+        border-color: var(--accent-ink);
         background: var(--accent-very-light);
-        box-shadow: inset 0 0 0 1px var(--darkest);
+        box-shadow: inset 0 0 0 1px var(--accent-ink);
     }
     .option input {
         position: absolute;
@@ -383,13 +396,13 @@
         place-items: center;
         transition: border-color 150ms ease;
     }
-    .option.selected .mark { border-color: var(--darkest); }
+    .option.selected .mark { border-color: var(--accent-ink); }
     .option.selected .mark::after {
         content: "";
         width: 0.625rem;
         height: 0.625rem;
         border-radius: 50%;
-        background: var(--darkest);
+        background: var(--accent-ink);
     }
     .text { display: flex; flex-direction: column; gap: 0.125rem; }
     .label {
@@ -417,9 +430,11 @@
         font: 600 1rem var(--font-default);
         min-height: 3rem;
         padding: 0.75rem 2rem;
-        transition: background-color 150ms ease, opacity 150ms ease;
+        transition: background-color 150ms ease, transform 150ms ease;
     }
-    .next:hover:not(:disabled) { background: var(--accent-ink-hover); }
+    /* the site's button: steps up on hover, presses on click */
+    .next:hover:not(:disabled) { background: var(--accent-ink-hover); transform: translateY(-1px); }
+    .next:active:not(:disabled) { transform: translateY(1px); }
     .next:disabled {
         cursor: not-allowed;
         background: var(--light);
@@ -438,7 +453,8 @@
         gap: 0.5rem;
         padding: 0.5rem 0;
     }
-    .back:hover, .restart:hover, .summary button:hover {
+    /* only the words underline, never the icon */
+    .back:hover > span, .restart:hover > span, .summary button:hover {
         text-decoration: underline;
         text-underline-offset: 0.2em;
     }
@@ -468,27 +484,30 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem 2rem;
-        background: var(--darkest);
+        background: var(--charcoal);
         color: var(--white);
-        border-radius: 0.5rem;
-        padding: 1.25rem 1.5rem;
+        border-radius: 0.75rem;
+        padding: 1.5rem 1.75rem;
         margin-bottom: 2rem;
     }
     .urgent p { max-width: 38rem; color: var(--accent-lightest); }
     .urgent strong { color: var(--white); }
+    /* the hero's button, on the charcoal */
     .call {
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        background: var(--white);
-        color: var(--darkest);
+        background: var(--accent-ink);
+        color: var(--white);
         border-radius: 3rem;
         font-weight: 600;
-        padding: 0.75rem 1.5rem;
+        padding: 0.875rem 1.5rem;
         text-decoration: none;
         white-space: nowrap;
+        transition: background-color 150ms ease, transform 150ms ease;
     }
-    .call:hover { background: var(--accent-lightest); }
+    .call:hover { background: var(--accent-ink-hover); transform: translateY(-1px); }
+    .call:active { transform: translateY(1px); }
     .urgent :focus-visible { outline-color: var(--focus-on-dark); }
 
     .match {
@@ -532,23 +551,22 @@
         color: var(--accent-ink);
     }
 
+    /* an open panel, as in the sidebars: a gold rule, no fill */
     .who {
-        background: var(--accent-very-light);
-        border-radius: 0.5rem;
-        padding: 1.5rem;
+        border-top: 2px solid var(--accent);
+        padding-top: 1.5rem;
         display: flex;
         flex-direction: column;
         gap: 1rem;
     }
     .match .who .who-heading {
         margin: 0;
-        font: 600 1.125rem/1.3 var(--font-default);
+        font: 500 1.375rem/1.3 var(--font-serif);
         color: var(--darkest);
     }
     .people { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
     .people a { display: flex; align-items: center; gap: 0.875rem; color: var(--darkest); text-decoration: none; }
-    .people img { width: 2.75rem; height: 2.75rem; border-radius: 50%; object-fit: cover; object-position: top; flex-shrink: 0; }
-    .people .lead img { width: 4rem; height: 4rem; }
+    .people img { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; object-position: top; flex-shrink: 0; }
     .people .name { display: block; font-weight: 600; line-height: 1.3; }
     .people a:hover .name { color: var(--accent-ink-hover); }
     .people .role { display: block; font-size: 0.875rem; color: var(--text-muted); }
@@ -561,6 +579,10 @@
         text-underline-offset: 0.2em;
     }
     .restart { margin-top: 2.5rem; }
+    @media (prefers-reduced-motion: reduce) {
+        .next, .call, .bar > span { transition: none; }
+        .next:hover:not(:disabled), .next:active:not(:disabled), .call:hover, .call:active { transform: none; }
+    }
     @media (max-width: 47.99rem) {
         .who .cta { align-self: stretch; text-align: center; }
         .next { flex: 1; }

@@ -12,7 +12,7 @@
 <section id="practice" class="on-dark" aria-labelledby="practice-heading">
     <div class="container">
         <h2 id="practice-heading">{title}</h2>
-        <p class="blurb">{blurb}</p>
+        <p class="blurb">{blurb} <a href="/services">Or answer a few quick questions</a> and we’ll point you to the right person.</p>
 
         <ul class="cards">
             {#each cards as card}
@@ -48,8 +48,16 @@
     .blurb {
         color: var(--accent-lightest);
         margin-top: 0.75rem;
-        max-width: 52ch;
+        max-width: 60ch;
+        line-height: 1.6;
     }
+    .blurb a {
+        color: var(--accent-on-dark);
+        font-weight: 500;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 0.25em;
+    }
+    .blurb a:hover { color: var(--white); }
     .cards {
         list-style: none;
         display: grid;
