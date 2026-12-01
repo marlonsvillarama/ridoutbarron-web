@@ -9,7 +9,7 @@ import { profiles } from '#lib/profiles.js';
 const ROSTER = [
     { slug: 'peter', first: 'Peter', group: 'lawyers' },
     { slug: 'jacqui', first: 'Jacqueline', group: 'lawyers', primaryArea: 'wills-estate' },
-    { slug: 'lilian', first: 'Lilian', group: 'lawyers' },
+    { slug: 'lilian', first: 'Lillian', group: 'lawyers' },
     { slug: 'robin', first: 'Robin', group: 'staff' },
     { slug: 'rana', first: 'Rana', group: 'staff' },
     { slug: 'marielle', first: 'Marielle', group: 'staff' }

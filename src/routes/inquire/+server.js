@@ -79,7 +79,7 @@ const buildAutoReply = (data) => `
     <p>Dear ${escapeHtml(data.first_name)},</p>
     <p>Thank you for contacting Ridout Barron${data.category && data.category !== 'other' ? ` about ${escapeHtml(CATEGORIES[data.category])}` : ''}.
     A member of our team will review your message and be in touch shortly.</p>
-    <p>Your first meeting with a lawyer is free, and we'll explain any costs before you're asked to go ahead.</p>
+    <p>Your first meeting with a lawyer is free if you don't go on to retain us, and we'll explain any costs before you're asked to go ahead.</p>
     <p>If your matter is urgent, please call us at +1-403-278-3730, Monday to Friday, 9:00 am to 5:00 pm.</p>
     <p>Sincerely yours,</p>
     <strong>Peter W.K. Ridout</strong><br/>

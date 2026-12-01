@@ -33,13 +33,13 @@
     const steps = [
         { title: 'We take the basics', text: 'Who you are, what’s happening and who else is involved, so we can run a conflict check.' },
         { title: 'You send what you have', text: 'Contracts, court papers, a Will, letters.' },
-        { title: 'You meet your lawyer', text: 'A free first consultation, arranged by Microsoft Teams.' }
+        { title: 'You meet your lawyer', text: 'A first consultation by Microsoft Teams, free if you don’t go on to retain us.' }
     ];
 </script>
 
 <svelte:head>
     <title>Contact Ridout Barron | Calgary lawyers</title>
-    <meta name="description" content="Send Ridout Barron a few lines about what’s happening, or call 403-278-3730. Your first meeting with a lawyer is free." />
+    <meta name="description" content="Send Ridout Barron a few lines about what’s happening, or call 403-278-3730. Your first meeting with a lawyer is free if you don’t go on to retain us." />
     <meta name="page-type" content="service" />
     <meta name="site-kind" content="other" />
 </svelte:head>
@@ -51,7 +51,7 @@
                 <h1 id="contact-heading">Tell us what’s going on</h1>
                 <p class="lead">
                     A few lines is enough. A member of our team will read your message and be in touch shortly.
-                    Your first meeting with a lawyer is free.
+                    Your first meeting with a lawyer is free if you don’t go on to retain us.
                 </p>
             </div>
 

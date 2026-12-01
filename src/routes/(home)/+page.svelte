@@ -1,7 +1,6 @@
 <script>
     import Hero from "#lib/components/hero.svelte";
     import PracticeCards from "#lib/components/home/practice-cards.svelte";
-    import Steps from "#lib/components/home/steps.svelte";
     import Lawyers from "#lib/components/home/lawyers.svelte";
     import Chapters from "#lib/components/home/chapters.svelte";
     import Quotes from "#lib/components/home/quotes.svelte";
@@ -23,23 +22,22 @@
     image={{
         src: '/images/team/team_bw-1920.webp',
         srcset: '/images/team/team_bw-960.webp 960w, /images/team/team_bw-1920.webp 1920w',
-        alt: 'Lilian Howard, Jacqueline Barron and Peter Ridout of Ridout Barron',
+        alt: 'Lillian Howard, Jacqueline Barron and Peter Ridout of Ridout Barron',
         position: '50% 30%'
     }}
 />
 
 <div class="page-main home v2">
     <PracticeCards />
-    <Steps />
     <Lawyers />
 </div>
 
-<!-- A direct child of <main>, as the photo-chapters moment requires. -->
+<!-- Full width: the history holds on screen as the page scrolls. -->
 <Chapters />
 
 <div class="page-main home v2">
     <Quotes />
-    <Faq />
+    <Faq start more={{ text: 'Not sure who you need? Answer a few questions and we’ll point you to the right person.', label: 'Find the right lawyer', href: '/services' }} />
     <Closing
         title="Start with a message or a phone call"
         text="Send a few lines about what’s happening and a member of our team will be in touch shortly."

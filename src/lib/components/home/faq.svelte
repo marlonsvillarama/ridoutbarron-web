@@ -4,9 +4,15 @@
     // Answers drawn from the firm's guides: "Understanding Legal Fees and Disbursements"
     // and "What to Expect When You Contact Us". Needs the firm's approval.
     /** An optional line under the heading, e.g. a way into the guide on the contact page. */
-    let { more = null } = $props();
+    /** `start`: open with "What happens when I get in touch?" (the home page; the contact page lists the steps beside its form). */
+    let { more = null, start = false } = $props();
 
-    const items = [
+    const first = {
+        q: 'What happens when I get in touch?',
+        a: 'We start with the basics: who you are, what’s happening and who else is involved, so we can run a conflict check. Then you send what you have, such as contracts, court papers, a Will or letters: anything that helps the lawyer understand the file. Finally, you meet the lawyer who handles your kind of matter for a first consultation by Microsoft Teams, at no charge if you decide not to go further.'
+    };
+
+    const faq = [
         {
             q: 'How are your fees charged?',
             a: 'Depending on the file, fees are based on the time spent, a fixed fee, or another arrangement we agree with you at the start. You may be asked for a retainer, which is held in trust and applied to your account as work is billed.',
@@ -14,7 +20,9 @@
         },
         {
             q: 'Is the first meeting free?',
-            a: 'Yes. Your first meeting with a lawyer is free. If you decide to go ahead, we’ll explain how fees and any retainer work before you’re asked to commit.'
+            // Two wordings for the firm to choose between; the second is kept here for their review:
+            // 'Your first meeting is an opportunity to explore your matter with a lawyer at no obligation. It is free if you decide not to proceed; should you retain our services, the consultation is billed with the rest of your file. We’ll explain fees and any retainer before you commit.'
+            a: 'There’s no charge for your first meeting if you decide not to go further. If you choose to retain us, the time for that meeting becomes part of your file and is included in your first account. Either way, we’ll explain how fees and any retainer work before you’re asked to commit.'
         },
         {
             q: 'I’m not sure I need a lawyer. Should I still get in touch?',
@@ -25,12 +33,13 @@
             a: 'No. You don’t need the legal terms or everything organised. Start with what happened, and we can take it from there.'
         }
     ];
+    const items = $derived(start ? [first, ...faq] : faq);
 </script>
 
 <section id="faq" class="screen" aria-labelledby="faq-heading">
     <div class="container">
         <div class="head">
-            <h2 id="faq-heading">Questions about fees and first steps</h2>
+            <h2 id="faq-heading">Questions on how to start</h2>
             {#if more}
                 <p class="more">{more.text} <a href={more.href}>{more.label}</a></p>
             {/if}

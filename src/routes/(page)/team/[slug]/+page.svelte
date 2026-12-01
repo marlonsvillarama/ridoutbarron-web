@@ -3,14 +3,17 @@
     import Hero from "#lib/components/page/hero.svelte";
     import { office } from "#lib/office.js";
     import ContactForm from "#lib/components/form/contact-form.svelte";
+    import LinkList from "#lib/components/guide/link-list.svelte";
+    import NewToWorking from "#lib/components/page/new-to-working.svelte";
+    import Advice from "#lib/components/page/advice.svelte";
 
     let { data } = $props();
     let person = $derived(data.person);
     let Content = $derived(data.content);
     // the bio's contact form starts on the person's main area: set in team.js, else their first listed one
     let primaryArea = $derived(data.areas.find(a => a.id === person.primaryArea) ?? data.areas[0]);
-    // practice areas are shown for lawyers only; staff support the lawyers' work
-    let showAreas = $derived(person.group === 'lawyers' && data.areas.length > 0);
+    // the practice areas each person works in, lawyers and staff alike
+    let showAreas = $derived(data.areas.length > 0);
 </script>
 
 <svelte:head>
@@ -25,7 +28,7 @@
     size="compact"
 />
 
-<!-- The firm's lattice, held in the open corner to the right of the bio and gone before the text. -->
+<!-- The firm's lattice, a short strip along the top edge, gone before the text. -->
 <div class="body pattern">
 <div class="container person">
     <nav class="back" aria-label="Breadcrumb">
@@ -65,6 +68,13 @@
                 </p>
             </section>
         </div>
+
+        <!-- The sidebar: guides from the person's practice areas, then the two ways in for anyone unsure. -->
+        <aside>
+            <LinkList title="Related guides" items={data.guides} />
+            <NewToWorking variant="link" />
+            <Advice />
+        </aside>
     </div>
 
     <nav class="siblings" aria-label="More of the team">
@@ -90,12 +100,8 @@
         --pattern-color: var(--accent);
         --pattern-opacity: 0.2;
         --pattern-position: 100% 0;
-        /* a short strip along the top, where the bio runs to the right edge… */
+        /* a short strip along the top: the sidebar fills the corner below it */
         --pattern-fade: radial-gradient(ellipse 80% 150px at 100% 0%, #000 0%, transparent 100%);
-    }
-    /* …and the corner, once there is open space to the right of the 40rem bio */
-    @media (min-width: 88rem) {
-        .body { --pattern-fade: radial-gradient(ellipse 24% 560px at 100% 0%, #000 0%, rgb(0 0 0 / 0.35) 50%, transparent 100%); }
     }
     .person {
         margin: 0 auto;
@@ -119,21 +125,44 @@
         grid-template-columns: 1fr;
         gap: 2.5rem;
     }
+    /* two columns: the portrait, then the bio with the sidebar under it */
     @media (min-width: 50rem) {
         .layout {
-            grid-template-columns: minmax(16rem, 22rem) minmax(0, 40rem);
+            grid-template-columns: minmax(16rem, 24rem) minmax(0, 40rem);
             gap: clamp(2.5rem, 5vw, 5rem);
             align-items: start;
         }
         .portrait {
+            grid-row: 1 / span 2;
             position: sticky;
             top: 7rem;
         }
     }
+    /* three columns once the bio keeps a comfortable measure (about 28rem) beside both */
+    @media (min-width: 86rem) {
+        .layout {
+            grid-template-columns: minmax(16rem, 24rem) minmax(0, 40rem) minmax(15rem, 19rem);
+            gap: clamp(2rem, 3.5vw, 4rem);
+            justify-content: space-between;
+        }
+        .portrait { grid-row: auto; }
+    }
+    /* wide screens: a larger portrait, the sidebar a little narrower to make room */
+    @media (min-width: 90rem) {
+        .layout {
+            grid-template-columns: minmax(16rem, 28rem) minmax(0, 40rem) minmax(15rem, 18rem);
+            gap: clamp(2rem, 3vw, 4rem);
+        }
+    }
+    aside {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+    }
     .portrait > img {
         display: block;
         width: 100%;
-        max-width: 24rem;
+        max-width: 28rem;
         height: auto;
         aspect-ratio: 2 / 3;
         object-fit: cover;

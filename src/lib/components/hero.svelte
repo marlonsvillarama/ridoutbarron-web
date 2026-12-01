@@ -7,7 +7,8 @@
         // Headline lines; each renders on its own line.
         title = ['Prairie Roots.', 'Forward Thinking.'],
         // 'video' plays the skyline loop; 'image' shows a photograph ({ src, srcset, alt, position });
-        // 'placeholder' holds the frame for a photograph still to come.
+        // 'placeholder' holds the frame for a photograph still to come;
+        // 'ground' is that same warm dark ground with the lattice, on purpose (no photograph planned).
         media = 'video',
         image = null,
         placeholder = '',
@@ -40,7 +41,7 @@
 </script>
 
 <!-- A placeholder takes the photograph's layout, so the page reads as it will once the photo arrives. -->
-<div class="hero on-dark" class:is-photo={(media === 'image' && image) || media === 'placeholder'}>
+<div class="hero on-dark" class:is-photo={(media === 'image' && image) || media === 'placeholder' || media === 'ground'}>
     {#if media === 'image' && image}
     <img class="media photo" src={image.src} srcset={image.srcset} sizes="100vw" alt={image.alt}
         style:object-position={image.position ?? '50% 30%'} fetchpriority="high" decoding="async" />
@@ -52,6 +53,8 @@
     <div class="media placeholder pattern" role="img" aria-label={placeholder}>
         {#if dev}<span class="ph-tag">Photo to come: {placeholder}</span>{/if}
     </div>
+    {:else if media === 'ground'}
+    <div class="media placeholder pattern" aria-hidden="true"></div>
     {:else}
     <video bind:this={video} loop muted autoplay preload="none" aria-hidden="true"
         poster="/videos/calgary-002-poster.webp">

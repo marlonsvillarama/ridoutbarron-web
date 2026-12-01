@@ -28,13 +28,13 @@ export const practiceAreas = [
                 ['Insurance claims and coverage disputes', 'excluding personal injury and medical malpractice'],
                 ['Matrimonial and domestic disputes', 'excluding custody issues']
             ],
-            closing: 'Talk to Peter or Lilian about a dispute'
+            closing: 'Talk to Peter or Lillian about a dispute'
         },
         label: 'Civil Litigation',
         lede: 'Creative, flexible and timely solutions to commercial, lease, real estate and fraud disputes.',
         scope: ['Commercial & Contract Disputes', 'Commercial Lease Disputes', 'Real Estate Disputes', 'Fraud Claims'],
         people: ['peter', 'lilian'],
-        cta: 'Talk to Peter or Lilian About a Dispute'
+        cta: 'Talk to Peter or Lillian About a Dispute'
     },
     {
         id: 'corporate-commercial',
@@ -57,7 +57,7 @@ export const practiceAreas = [
         label: 'Corporate & Commercial',
         lede: 'Business law advice from the entrepreneur to the mid-sized enterprise: acquisitions, financing, agreements and governance.',
         scope: ['Business Acquisitions & Sales', 'Shareholder Agreements', 'Corporate Governance', 'Minute Book Maintenance'],
-        people: ['peter', 'jacqui', 'rana'],
+        people: ['peter', 'rana'],
         cta: 'Talk to Us About Your Business'
     },
     {

@@ -1,6 +1,5 @@
 <script>
     import Hero from "#lib/components/hero.svelte";
-    import Steps from "#lib/components/home/steps.svelte";
     import ContactForm from "#lib/components/form/contact-form.svelte";
     import { office } from "#lib/office.js";
     import { accordion } from "#lib/accordion.js";
@@ -21,7 +20,7 @@
 </svelte:head>
 
 <Hero
-    title={[area.title]}
+    title={[area.label]}
     blurb={area.blurb}
     media="placeholder"
     placeholder={area.photo}
@@ -109,8 +108,6 @@
         </div>
     </section>
 
-    <Steps />
-
     {#if data.guides.length}
         <section id="guides" class="screen" aria-labelledby="guides-heading">
             <div class="container">
@@ -145,7 +142,7 @@
         <div class="container">
             <div class="intro">
                 <h2 id="ask-heading">{area.closing}</h2>
-                <p>A few lines is enough. We’ll read your message and get back to you with the next step. Your first meeting with a lawyer is free.</p>
+                <p>A few lines is enough. We’ll read your message and get back to you with the next step. Your first meeting with a lawyer is free if you don’t go on to retain us.</p>
                 <a class="phone" href={office.phoneHref}>
                     <i class="ph ph-phone" aria-hidden="true"></i>
                     {office.phoneShort}
