@@ -35,7 +35,7 @@
         <div class="container">
             <div class="head">
                 <h2 id="situations-heading">Does this sound like you?</h2>
-                <p>Pick the one closest to what’s happening. Each has three first steps, and a way to ask us about it directly.</p>
+                <p>Pick the one closest to what’s happening.</p>
             </div>
             <div class="list">
                 {#each data.situations as s, i (s.id)}
@@ -46,11 +46,6 @@
                         </summary>
                         <div class="answer">
                             <p>{s.answer}</p>
-                            <ol>
-                                {#each s.steps as step, n}
-                                    <li>{#if n === 0}<strong>This week:</strong>{' '}{/if}{step}</li>
-                                {/each}
-                            </ol>
                             <div class="links">
                                 <a class="ask" href="/contact?area={area.id}&situation={s.id}">Ask us about this</a>
                                 {#if s.guide}<a href={s.guide.link}>Read: {s.guide.label}</a>{/if}
@@ -253,13 +248,6 @@
         color: var(--accent-lightest);
         line-height: 1.6;
     }
-    #situations ol {
-        display: grid;
-        gap: 0.5rem;
-        padding-left: 1.25rem;
-    }
-    #situations ol li::marker { color: var(--accent-on-dark); }
-    #situations strong { color: var(--white); font-weight: 500; }
     #situations .links {
         display: flex;
         flex-wrap: wrap;
