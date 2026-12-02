@@ -23,7 +23,7 @@
 
 <Hero
     title={['Privacy Policy']}
-    blurb="Effective September 14, 2015"
+    blurb=""
     media="ground"
     short
     actions={false}
