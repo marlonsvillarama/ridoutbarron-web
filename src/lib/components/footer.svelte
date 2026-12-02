@@ -63,6 +63,7 @@
     </div>
     <div class="container bottom">
         <p>&copy;2026 Ridout Barron. All rights reserved.</p>
+        <a href="/privacy">Privacy Policy</a>
     </div>
 </footer>
 
@@ -171,13 +172,22 @@
     }
     /* one line, not a grid row like the columns above */
     footer > .container.bottom {
-        display: block;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5rem 1.5rem;
         margin: 1.5rem auto 0;
     }
-    footer > .bottom > p {
+    footer > .bottom > p,
+    footer > .bottom > a {
         font-size: 0.8125rem;
         color: var(--accent-lighter);
     }
+    footer > .bottom > a {
+        text-decoration-color: var(--accent);
+        text-underline-offset: 0.25em;
+    }
+    footer > .bottom > a:hover { color: var(--white); }
     footer .contact-row {
         display: flex;
         align-items: flex-start;
