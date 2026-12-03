@@ -1,7 +1,7 @@
 <script>
 // @ts-nocheck
 
-    import Hero from "#lib/components/page/hero.svelte";
+    import Hero from "#lib/components/hero.svelte";
     import ContactForm from "#lib/components/form/contact-form.svelte";
     import LinkList from "#lib/components/guide/link-list.svelte";
     import PracticePanel from "#lib/components/guide/practice-panel.svelte";
@@ -15,6 +15,8 @@
             year: 'numeric', month: 'long', day: 'numeric'
         })
     );
+    // under the title on the hero: the date, and the read time when the article has one
+    let metaLine = $derived(data.meta.duration ? `${dateText} · ${data.meta.duration} minute read` : dateText);
     let area = $derived(getPracticeArea(data.meta.categorySlug));
 </script>
 
@@ -22,10 +24,13 @@
 	<title>Ridout Barron - Barristers & Solicitors | {data.meta.title}</title>
 </svelte:head>
 
+<!-- The short dark ground, as on "Find the Right Lawyer": the title and its date together. -->
 <Hero
-    background="/images/page/peak.avif"
-    title={data.meta.title}
-    size="compact"
+    title={[data.meta.title]}
+    blurb={metaLine}
+    media="ground"
+    short
+    actions={false}
 />
 
 <div class="page-main article container">
@@ -43,14 +48,6 @@
     
     <div class="split">
         <div class="content">
-            <div class="header">
-                <!-- <h1>{data.meta.title}</h1> -->
-                <span class="subheader">
-                    <time datetime={data.meta.date}>{dateText}</time>
-                    {#if data.meta.duration}<span aria-hidden="true">·</span> <span>{data.meta.duration} minute read</span>{/if}
-                </span>
-            </div>
-
             <data.content />
 
             <!-- The article ends on the short form: it carries the article and its area to the firm's
@@ -83,8 +80,8 @@
     .article {
         /* margin: 7rem auto 5rem; */
         margin: 0 auto;
-        /* padding-top: 7rem; */
-        padding-bottom: var(--section-space);
+        /* clear of the hero's dark edge, as on the other ground-hero pages */
+        padding: var(--section-space) 0;
     }
     .article > .back {
         display: flex;
@@ -161,20 +158,6 @@
         display: flex;
         flex-direction: column;
         gap: 1rem;
-    }
-    .article > .split > .content > .header {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        padding-bottom: 2rem;
-        border-bottom: 1px solid var(--accent-lightest);
-    }
-    .article > .split > .content > .header > .subheader {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        font-size: 0.9375rem;
-        color: var(--text-muted);
     }
     :global(.article > .split > .content > h2) {
         margin-top: 1rem;

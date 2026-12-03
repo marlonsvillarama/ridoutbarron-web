@@ -37,7 +37,7 @@
 
 <div class="page-main home v2">
     <Quotes />
-    <Faq start more={{ text: 'Not sure who you need? Answer a few questions and we’ll point you to the right person.', label: 'Find the right lawyer', href: '/services' }} />
+    <Faq start more={{ text: 'Not sure who you need? Answer a few questions and we’ll point you to the right person.', label: 'Find the right lawyer', href: '/services', button: true }} />
     <Closing
         title="Start with a message or a phone call"
         text="Send a few lines about what’s happening and a member of our team will be in touch shortly."

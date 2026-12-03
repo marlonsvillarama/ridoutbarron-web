@@ -20,13 +20,15 @@ const CATEGORY_LABELS = {
 
 const rawModules = import.meta.glob('/src/content/posts/*.md', { eager: true, query: '?raw', import: 'default' });
 
-/** Reading time at ~230 words per minute, counted from the article body (frontmatter and tags stripped). */
+/** Reading time at ~150 words per minute, rounded up: an unhurried pace for legal material and for
+    older readers, so a 250-word article reads "2 minute read"; counted from the article body (frontmatter and tags
+    stripped). This replaces the frontmatter `duration`, which is kept only as a fallback. */
 function readingMinutes(path) {
   const raw = rawModules[path];
   if (typeof raw !== 'string') return undefined;
   const body = raw.replace(/^---[\s\S]*?---/, '').replace(/<[^>]+>/g, ' ');
   const words = body.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
-  return words ? Math.max(1, Math.round(words / 230)) : undefined;
+  return words ? Math.max(1, Math.ceil(words / 150)) : undefined;
 }
 
 function toPost(path, mod) {

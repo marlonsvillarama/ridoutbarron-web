@@ -242,8 +242,8 @@
         color: var(--dark);
     }
     .topic > .view {
-        /* the link follows the summary, so all the words sit at the top and the ring has the lower half */
-        margin-top: 0.25rem;
+        /* pinned to the card's bottom edge, so the links line up across a row whatever the summary's length */
+        margin-top: auto;
         align-self: flex-start;
         display: inline-flex;
         align-items: center;

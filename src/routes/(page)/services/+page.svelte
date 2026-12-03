@@ -104,13 +104,13 @@
 </script>
 
 <svelte:head>
-	<title>Find the right lawyer | Ridout Barron</title>
+	<title>Find the Right Lawyer | Ridout Barron</title>
 	<meta name="description" content="Answer a few quick questions and we’ll point you to the right person at Ridout Barron." />
 </svelte:head>
 
 <!-- The site's dark hero, short: the first question starts on the first screen. -->
 <Hero
-    title={['Find the right lawyer']}
+    title={['Find the Right Lawyer']}
     blurb="A few quick questions, then we’ll point you to the person who can help."
     media="ground"
     short

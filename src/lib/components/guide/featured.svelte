@@ -4,6 +4,8 @@
         title = 'Title',
         brief = 'Brief',
         link = '/',
+        // reading time in minutes, worked out from the word count in #lib/posts.js
+        duration = undefined,
         level = 3
     } = $props();
 </script>
@@ -16,7 +18,11 @@
             </svelte:element>
             <p>{brief}</p>
         </div>
-        <span class="read-link" aria-hidden="true">Read article <i class="ph ph-arrow-right"></i></span>
+        <!-- the action, with the read time on the same line -->
+        <div class="foot">
+            <span class="read-link" aria-hidden="true">Read article <i class="ph ph-arrow-right"></i></span>
+            {#if duration}<span class="time">{duration} minute read</span>{/if}
+        </div>
     </div>
 </article>
 
@@ -87,17 +93,28 @@
         overflow: hidden;
         margin-bottom: 1.25rem;
     }
-    article > .content > .read-link {
+    article > .content > .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+    article > .content > .foot > .time {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+    article > .content > .foot > .read-link {
         color: var(--accent-ink);
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
         font: 600 0.875rem var(--font-default);
     }
-    article > .content > .read-link > i {
+    article > .content > .foot > .read-link > i {
         transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    article > .content:hover > .read-link > i {
+    article > .content:hover > .foot > .read-link > i {
         transform: translateX(4px);
     }
 </style>

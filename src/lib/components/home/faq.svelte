@@ -40,7 +40,11 @@
     <div class="container">
         <div class="head">
             <h2 id="faq-heading">Questions on how to start</h2>
-            {#if more}
+            {#if more?.button}
+                <!-- the sentence, then its action as the site's button (home) -->
+                <p class="more">{more.text}</p>
+                <a class="cta" href={more.href}>{more.label}</a>
+            {:else if more}
                 <p class="more">{more.text} <a href={more.href}>{more.label}</a></p>
             {/if}
         </div>
@@ -93,6 +97,15 @@
         color: var(--accent-ink);
         font-weight: 500;
         text-underline-offset: 0.25em;
+    }
+    /* the shared pill (static/styles/v2.css) only needs its distance from the sentence */
+    .head > .cta { margin-top: 1.5rem; }
+    /* one column (before the side-by-side layout): the button centred on its own line */
+    @media (max-width: 59.99rem) {
+        .head > .cta {
+            display: block;
+            margin-inline: auto;
+        }
     }
     .list {
         border-top: 1px solid var(--accent-lighter);

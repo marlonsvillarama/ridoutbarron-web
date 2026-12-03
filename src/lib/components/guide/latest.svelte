@@ -5,6 +5,8 @@
         date = '',
         link = '/',
         title = 'Title',
+        // reading time in minutes, worked out from the word count in #lib/posts.js
+        duration = undefined,
         level = 3
     } = $props();
     let dateText = $derived(
@@ -24,7 +26,11 @@
         {/if}
     </div>
     <p class="brief">{brief}</p>
-    <span class="read" aria-hidden="true">Read article <i class="ph ph-arrow-right"></i></span>
+    <!-- the action, with the read time on the same line (as on the featured cards) -->
+    <div class="foot">
+        <span class="read" aria-hidden="true">Read article <i class="ph ph-arrow-right"></i></span>
+        {#if duration}<span class="time">{duration} minute read</span>{/if}
+    </div>
 </article>
 
 <style>
@@ -90,7 +96,18 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
     }
-    .latest > .read {
+    .latest > .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+    .latest > .foot > .time {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+    .latest > .foot > .read {
         color: var(--accent-ink);
         font: 600 0.875rem var(--font-default);
         display: inline-flex;
